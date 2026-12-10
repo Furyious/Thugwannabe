@@ -87,7 +87,7 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 
 </head>
 <body data-collection="men">
-<div class="announcement">Complimentary shipping on orders over $150</div>
+<div class="announcement">Complimentary shipping on orders over ₦150,000</div>
 <header class="header" id="header">
 <button class="menu" onclick="openMenu()">Menu</button>
 <a class="logo" href="#" onclick="home()">THUGWANNABE</a>
@@ -131,7 +131,7 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 
 <script>
 let products=[];let activeFilter='all',sortMode='featured';
-function mapProduct(x,i){const gallery=(x.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(v=>v.image_url).filter(Boolean);return {id:x.id,name:x.name,price:'$'+Number(x.price||0).toFixed(2),amount:Number(x.price||0),category:(x.tags&&x.tags[0])||'tops',img:x.image_url||gallery[0]||'',desc:x.description||'',gallery}}
+function mapProduct(x,i){const gallery=(x.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(v=>v.image_url).filter(Boolean);return {id:x.id,name:x.name,price:'₦'+Number(x.price||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2}),amount:Number(x.price||0),category:(x.tags&&x.tags[0])||'tops',img:x.image_url||gallery[0]||'',desc:x.description||'',gallery}}
 function card(p,i){return `<article class="card"><a href="product.html?collection=men&id=${encodeURIComponent(p.id)}"><div class="pic"><img src="${p.img}" alt="${p.name}"><span class="quick">View product</span></div><div class="info"><div class="name">${p.name}</div><div class="price">${p.price}</div></div></a></article>`}
 function renderProducts(){let a=products.filter(p=>activeFilter==='all'||p.category===activeFilter);if(sortMode==='low')a.sort((x,y)=>x.amount-y.amount);if(sortMode==='high')a.sort((x,y)=>y.amount-x.amount);grid.innerHTML=a.map((p)=>card(p,products.indexOf(p))).join('');selected.innerHTML=a.slice().reverse().map((p)=>card(p,products.indexOf(p))).join('');document.getElementById('resultCount').textContent=a.length+' pieces';}
 async function loadProducts(){try{const {data,error}=await twSupabase.from('products').select('*,product_images(*)').eq('status','active').eq('type','drop').order('created_at',{ascending:false});if(error)throw error;products=(data||[]).map(mapProduct);renderProducts();}catch(e){console.warn('Products:',e.message);products=[];renderProducts();}}
