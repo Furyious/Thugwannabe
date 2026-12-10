@@ -41,7 +41,7 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 
 </head>
 <body>
-<div class="announcement">Complimentary shipping on orders over $150</div>
+<div class="announcement">Complimentary shipping on orders over ₦150,000</div>
 <header class="header" id="header">
 <button class="menu" onclick="openMenu()">Menu</button>
 <a class="logo" href="#" onclick="home()">THUGWANNABE</a>
@@ -85,7 +85,7 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <script>
 let products=[];
 const fallbackProducts=[{name:"Heavyweight Tee",price:"$68",img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85",desc:"A substantial everyday tee with a relaxed silhouette and clean finish."},{name:"Studio Overshirt",price:"$148",img:"https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85",desc:"A versatile overshirt designed to layer through changing days."}];
-function mapProduct(x,i){const gallery=(x.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(v=>v.image_url).filter(Boolean);return {id:x.id,name:x.name,price:'$'+Number(x.price||0).toFixed(2),amount:Number(x.price||0),img:x.image_url||gallery[0]||fallbackProducts[i%fallbackProducts.length].img,desc:x.description||'',gallery};}
+function mapProduct(x,i){const gallery=(x.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(v=>v.image_url).filter(Boolean);return {id:x.id,name:x.name,price:'₦'+Number(x.price||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2}),amount:Number(x.price||0),img:x.image_url||gallery[0]||fallbackProducts[i%fallbackProducts.length].img,desc:x.description||'',gallery};}
 function renderWorld(){grid.innerHTML=products.map(card).join('');selected.innerHTML=products.slice().reverse().map((p,i)=>card(p,products.length-1-i)).join('');}
 async function loadWorldProducts(){try{const {data,error}=await twSupabase.from('products').select('*,product_images(*)').eq('status','active').order('created_at',{ascending:false});if(error)throw error;if(data&&data.length)products=data.map(mapProduct);else products=fallbackProducts;renderWorld();}catch(e){console.warn('Products:',e.message);products=fallbackProducts;renderWorld();}}
 function card(p,i){return `<article class="card"><button style="width:100%;text-align:left" onclick="product(${i})"><div class="pic"><img src="${p.img}" alt="${p.name}"><span class="quick">View product</span></div><div class="info"><div class="name">${p.name}</div><div class="price">${p.price}</div></div></button></article>`}
