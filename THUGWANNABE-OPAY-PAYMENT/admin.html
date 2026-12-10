@@ -20,6 +20,7 @@ const SUPABASE_URL_ADMIN='https://jdgcerzawfamytxeclqc.supabase.co',KEY='sb_publ
 function bootError(err){document.getElementById('login').style.display='block';document.getElementById('login').innerHTML='<h1 style="font:500 32px Georgia,serif">Admin could not load</h1><p class="sub">'+String(err?.message||err||'Unknown error').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))+'</p><button class="btn" onclick="location.reload()">RELOAD</button>';document.getElementById('app').style.display='none';}
 try{if(!window.supabase)throw new Error('Supabase library failed to load.');sb=window.supabase.createClient(SUPABASE_URL_ADMIN,KEY)}catch(e){bootError(e);throw e;}
 const tabs=['Dashboard','Orders','Products','Site Images','Customers','Reviews','Promos','Subscribers'];
+let activeProductCollection='men';
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));const money=n=>'₦'+Number(n||0).toLocaleString('en-NG',{maximumFractionDigits:2});
 async function guard(){const {data:{session}}=await sb.auth.getSession();if(!session){showLogin();return}const {data:p,error}=await sb.from('profiles').select('role,full_name').eq('id',session.user.id).maybeSingle();if(error||!p||p.role!=='admin'){showLogin('This account is not an administrator.');return}current=session.user;document.getElementById('adminEmail').textContent=session.user.email;document.getElementById('app').style.display='block';renderNav();await load('Dashboard')}
 function showLogin(msg){document.getElementById('login').style.display='block';document.getElementById('app').style.display='none';if(msg)document.querySelector('#login p').textContent=msg;document.getElementById('loginBtn').onclick=()=>location.href='account.html'}
@@ -33,9 +34,11 @@ async function products(){
  const {data,error}=await sb.from('products').select('*').order('created_at',{ascending:false});
  if(error)throw error;
  const all=data||[];
- document.getElementById('content').innerHTML=`<div class="panel"><div class="toolbar"><button class="btn" id="newProduct">+ NEW PRODUCT</button><input id="productSearch" placeholder="Search products"><select id="productVisibility"><option value="current">CURRENT PRODUCTS</option><option value="archived">ARCHIVED PRODUCTS</option><option value="all">ALL PRODUCTS</option></select></div><div class="table"><div class="row headrow"><div>PRODUCT</div><div>PRICE</div><div>STOCK</div><div>STATUS</div><div></div></div><div id="productRows"></div></div></div>`;
- const render=()=>{const mode=document.getElementById('productVisibility').value;const shown=all.filter(p=>mode==='all'||(mode==='archived'?p.status==='archived':p.status!=='archived'));document.getElementById('productRows').innerHTML=shown.map(productRow).join('')||'<div class="empty">No products in this view.</div>';document.querySelectorAll('.editProduct').forEach(b=>b.onclick=()=>productModal(all.find(x=>x.id===b.dataset.id)));document.querySelectorAll('.deleteProduct').forEach(b=>b.onclick=()=>deleteProduct(b.dataset.id));document.querySelectorAll('.restoreProduct').forEach(b=>b.onclick=()=>restoreProduct(b.dataset.id));};
- document.getElementById('newProduct').onclick=()=>productModal();
+ document.getElementById('content').innerHTML=`<div class="collectionSwitch" role="group" aria-label="Choose collection"><button type="button" data-collection="men" class="${activeProductCollection==='men'?'active':''}">MEN</button><button type="button" data-collection="women" class="${activeProductCollection==='women'?'active':''}">WOMEN</button></div><p class="collectionHint">You are managing the ${activeProductCollection.toUpperCase()} collection. Products, New Arrivals selection and edits are kept separate.</p><div class="panel"><div class="toolbar"><button class="btn" id="newProduct">+ NEW ${activeProductCollection.toUpperCase()} PRODUCT</button><input id="productSearch" placeholder="Search ${activeProductCollection} products"><select id="productVisibility"><option value="current">CURRENT PRODUCTS</option><option value="archived">ARCHIVED PRODUCTS</option><option value="all">ALL PRODUCTS</option></select></div><div class="table"><div class="row headrow"><div>PRODUCT</div><div>PRICE</div><div>STOCK</div><div>STATUS</div><div></div></div><div id="productRows"></div></div></div>`;
+ const inCollection=p=>Array.isArray(p.tags)&&p.tags.includes(activeProductCollection)&&!p.tags.includes(activeProductCollection==='men'?'women':'men');
+ const render=()=>{const mode=document.getElementById('productVisibility').value;const shown=all.filter(p=>inCollection(p)&&(mode==='all'||(mode==='archived'?p.status==='archived':p.status!=='archived')));document.getElementById('productRows').innerHTML=shown.map(productRow).join('')||'<div class="empty">No '+activeProductCollection.toUpperCase()+' products in this view.</div>';document.querySelectorAll('.editProduct').forEach(b=>b.onclick=()=>productModal(all.find(x=>x.id===b.dataset.id)));document.querySelectorAll('.deleteProduct').forEach(b=>b.onclick=()=>deleteProduct(b.dataset.id));document.querySelectorAll('.restoreProduct').forEach(b=>b.onclick=()=>restoreProduct(b.dataset.id));};
+ document.querySelectorAll('[data-collection]').forEach(b=>b.onclick=()=>{activeProductCollection=b.dataset.collection;products()});
+ document.getElementById('newProduct').onclick=()=>productModal({tags:[activeProductCollection]});
  document.getElementById('productVisibility').onchange=render;
  document.getElementById('productSearch').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#productRows .row[data-search]').forEach(r=>r.style.display=r.dataset.search.includes(q)?'grid':'none')};
  render();
@@ -47,12 +50,14 @@ async function productModal(p={}){
  const sizes=Array.isArray(p.sizes)?p.sizes:(typeof p.sizes==='string'?p.sizes.split(','):[]);
  const gallery=Array.isArray(p.gallery)?p.gallery:[];
  const tags=Array.isArray(p.tags)?p.tags:[];
+ let productCollection=tags.includes('women')&&!tags.includes('men')?'women':(tags.includes('men')&&!tags.includes('women')?'men':activeProductCollection);
  document.getElementById('modalTitle').textContent=p.id?'Edit product':'New product';
  document.getElementById('modalBody').innerHTML=`
  <div class="formgrid">
   <div class="field"><label>NAME</label><input id="pname" value="${esc(p.name)}"></div>
   <div class="field"><label>PRICE (NGN)</label><input id="pprice" type="number" min="0" step="0.01" value="${p.price??''}"></div>
   <div class="field"><label>SKU</label><input id="psku" value="${esc(p.sku)}"></div>
+  <div class="field"><label>COLLECTION</label><select id="pcollection"><option value="men" ${productCollection==='men'?'selected':''}>MEN</option><option value="women" ${productCollection==='women'?'selected':''}>WOMEN</option></select><div class="sub">This product will belong to only one collection.</div></div>
   <div class="field"><label>SLUG</label><input id="pslug" value="${esc(p.slug)}" placeholder="product-name"></div>
   <div class="field"><label>STOCK</label><input id="pstock" type="number" min="0" value="${p.stock??0}"></div>
   <div class="field"><label>BADGE</label><input id="pbadge" value="${esc(p.badge)}" placeholder="NEW / LIMITED"></div>
@@ -95,7 +100,7 @@ async function productModal(p={}){
      const mainFiles=imageFiles('pimageFile'),galleryFiles=imageFiles('pgalleryFiles');validateImageFiles(mainFiles);validateImageFiles(galleryFiles);if(mainFiles.length>1)throw new Error('Choose only one main image.');
      const sizeList=document.getElementById('psizes').value.split(',').map(x=>x.trim()).filter(Boolean);
      if(new Set(sizeList.map(x=>x.toLowerCase())).size!==sizeList.length)throw new Error('Each size can only be listed once.');
-     const tagList=document.getElementById('ptags').value.split(',').map(x=>x.trim()).filter(Boolean);
+     const selectedCollection=document.getElementById('pcollection').value;const tagList=document.getElementById('ptags').value.split(',').map(x=>x.trim()).filter(x=>x&&x.toLowerCase()!=='men'&&x.toLowerCase()!=='women');tagList.push(selectedCollection);
      const payload={name,price,sku:document.getElementById('psku').value.trim()||null,slug:document.getElementById('pslug').value.trim()||null,stock:Number(document.getElementById('pstock').value||0),badge:document.getElementById('pbadge').value.trim()||null,is_new_arrival:document.getElementById('pnewarrival').checked,type:document.getElementById('ptype').value,status:document.getElementById('pstatus').value,image_url:p.image_url||null,description:document.getElementById('pdesc').value.trim()||null,sizes:sizeList,tags:tagList,gallery:gallery};
      const q=p.id?sb.from('products').update(payload).eq('id',p.id).select().single():sb.from('products').insert(payload).select().single();
      const {data:product,error}=await q;if(error)throw error;const id=product.id;
@@ -128,17 +133,27 @@ async function siteImages(){
  };
  const filtered=(data||[]).filter(x=>activeKeys.has(x.key));
  document.getElementById('subtitle').textContent='Replace storefront images. Product images are managed only in Products. Each image is labeled by page and section.';
- document.getElementById('content').innerHTML=`<div class="panel"><p class="sub">Click a section to expand its images. Product images are not included here.</p><div id="siteImageGroups"></div></div>`;
+ document.getElementById('content').innerHTML=`<div class="panel"><p class="sub">Use the MEN / WOMEN switch to manage each storefront independently. Product images are managed in Products.</p><div id="siteImageGroups"></div></div>`;
  const groups={
-  MEN: filtered.filter(x=>x.key.startsWith('site_image_men_')),
-  WOMEN: filtered.filter(x=>x.key.startsWith('site_image_women_')),
-  WORLD: filtered.filter(x=>x.key.startsWith('site_image_world_')),
-  OTHER: filtered.filter(x=>!x.key.startsWith('site_image_men_')&&!x.key.startsWith('site_image_women_')&&!x.key.startsWith('site_image_world_'))
+  MEN:filtered.filter(x=>x.key.startsWith('site_image_men_')),
+  WOMEN:filtered.filter(x=>x.key.startsWith('site_image_women_')),
+  OTHER:filtered.filter(x=>!x.key.startsWith('site_image_men_')&&!x.key.startsWith('site_image_women_'))
  };
- const groupLabel={MEN:'MEN',WOMEN:'WOMEN',WORLD:'WORLD',OTHER:'OTHER SITE IMAGES'};
+ let activeImageGroup='MEN';
  const groupsEl=document.getElementById('siteImageGroups');
- groupsEl.innerHTML=Object.entries(groups).filter(([,items])=>items.length).map(([name,items],idx)=>`<details class="siteImageGroup" ${idx===0?'open':''} style="margin:0 0 12px;border:1px solid var(--line,#ddd);border-radius:14px;overflow:hidden;background:var(--paper,#fff)"><summary style="cursor:pointer;padding:16px 18px;font-weight:900;letter-spacing:.08em;display:flex;justify-content:space-between;align-items:center;list-style:none"><span>${groupLabel[name]}</span><span class="sub">${items.length} IMAGE${items.length===1?'':'S'} ▾</span></summary><div class="siteImageGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 16px 16px">${items.map(x=>{const v=x.value||{};const label=labels[x.key]||v.label||x.key;return `<div class="card" style="padding:12px"><img src="${esc(v.url||'')}" alt="${esc(label)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;background:#eee" onerror="this.style.opacity=.25"><div style="font-size:12px;font-weight:800;margin:10px 0 4px;letter-spacing:.03em">${esc(label)}</div><div class="sub" style="word-break:break-all">${esc(x.key)}</div><input type="file" class="siteFile" data-key="${esc(x.key)}" accept="image/jpeg,image/png,image/webp,image/gif" style="margin-top:10px"><button class="btn siteSave" data-key="${esc(x.key)}" style="width:100%;margin-top:8px">UPLOAD / REPLACE</button></div>`}).join('')}</div></details>`).join('')||'<div class="empty">No site images configured.</div>';
- document.querySelectorAll('.siteSave').forEach(btn=>btn.onclick=async()=>{const key=btn.dataset.key,file=document.querySelector(`.siteFile[data-key="${CSS.escape(key)}"]`)?.files?.[0];if(!file)return alert('Choose an image first.');try{btn.disabled=true;btn.textContent='UPLOADING…';const ext=(file.name.split('.').pop()||'jpg').toLowerCase();const url=await uploadImage(file,`site-assets/site-image-${key}-${Date.now()}.${ext}`);const item=filtered.find(x=>x.key===key),old=item?.value||{};const {error}=await sb.from('site_settings').upsert({key,value:{...old,url,label:labels[key]||old.label||key}});if(error)throw error;btn.textContent='SAVED';setTimeout(()=>siteImages(),500)}catch(e){alert(e.message||String(e));btn.disabled=false;btn.textContent='UPLOAD / REPLACE'}});
+ function renderImageGroup(){
+  const items=groups[activeImageGroup]||[];
+  groupsEl.innerHTML=`<div class="collectionSwitch" role="group" aria-label="Choose site image settings"><button type="button" data-image-group="MEN" class="${activeImageGroup==='MEN'?'active':''}">MEN</button><button type="button" data-image-group="WOMEN" class="${activeImageGroup==='WOMEN'?'active':''}">WOMEN</button><button type="button" data-image-group="OTHER" class="${activeImageGroup==='OTHER'?'active':''}">OTHER</button></div><p class="collectionHint">${activeImageGroup==='OTHER'?'World, journal, lookbook and other shared site images.':activeImageGroup+' storefront images. Changes here affect only the selected collection.'}</p><div class="siteImageGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">${items.map(x=>{const v=x.value||{};const label=labels[x.key]||v.label||x.key;return `<div class="card" style="padding:12px"><img src="${esc(v.url||'')}" alt="${esc(label)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;background:#eee" onerror="this.style.opacity=.25"><div style="font-size:12px;font-weight:800;margin:10px 0 4px;letter-spacing:.03em">${esc(label)}</div><div class="sub" style="word-break:break-all">${esc(x.key)}</div><input type="file" class="siteFile" data-key="${esc(x.key)}" accept="image/jpeg,image/png,image/webp,image/gif" style="margin-top:10px"><button class="btn siteSave" data-key="${esc(x.key)}" style="width:100%;margin-top:8px">UPLOAD / REPLACE</button></div>`}).join('')||'<div class="empty">No images in this section.</div>'}</div>`;
+  groupsEl.querySelectorAll('[data-image-group]').forEach(b=>b.onclick=()=>{activeImageGroup=b.dataset.imageGroup;renderImageGroup()});
+  groupsEl.querySelectorAll('.siteSave').forEach(btn=>btn.onclick=saveSiteImage);
+ }
+ async function saveSiteImage(){
+  const btn=this,key=btn.dataset.key,file=groupsEl.querySelector(`.siteFile[data-key="${CSS.escape(key)}"]`)?.files?.[0];
+  if(!file)return alert('Choose an image first.');
+  try{btn.disabled=true;btn.textContent='UPLOADING…';const ext=(file.name.split('.').pop()||'jpg').toLowerCase();const url=await uploadImage(file,`site-assets/site-image-${key}-${Date.now()}.${ext}`);const item=filtered.find(x=>x.key===key),old=item?.value||{};const {error}=await sb.from('site_settings').upsert({key,value:{...old,url,label:labels[key]||old.label||key}});if(error)throw error;btn.textContent='SAVED';setTimeout(()=>siteImages(),500)}catch(e){alert(e.message||String(e));btn.disabled=false;btn.textContent='UPLOAD / REPLACE'}
+ }
+ renderImageGroup();
+
 }
 
 async function customers(){const {data,error}=await sb.from('profiles').select('id,full_name,role,created_at').order('created_at',{ascending:false});if(error)throw error;document.getElementById('content').innerHTML=`<div class="panel"><div class="table"><div class="row headrow" style="grid-template-columns:1.5fr 1fr 1fr"><div>NAME / ID</div><div>ROLE</div><div>JOINED</div></div>${(data||[]).map(x=>`<div class="row" style="grid-template-columns:1.5fr 1fr 1fr"><div><b>${esc(x.full_name||'Unnamed')}</b><div class="sub">${esc(x.id)}</div></div><div><span class="badge">${esc(x.role)}</span></div><div>${new Date(x.created_at).toLocaleDateString()}</div></div>`).join('')||'<div class="empty">No profiles.</div>'}</div></div>`}
