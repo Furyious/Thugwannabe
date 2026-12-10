@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment status — THUGWANNABE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f7f5f1;color:#111;font-family:Arial,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:min(100%,520px);background:#fff;padding:48px 34px;text-align:center;border:1px solid #e4e1dc}
+.brand{font-size:12px;font-weight:700;letter-spacing:.18em;margin-bottom:54px}
+h1{font-size:32px;line-height:1.1;margin:0 0 15px}
+p{font-size:13px;line-height:1.7;color:#666}
+#status{min-height:48px;margin:18px 0 24px}
+.ref{font-size:13px;font-weight:700;letter-spacing:.1em;overflow-wrap:anywhere}
+a{display:block;padding:16px;background:#111;color:#fff;text-decoration:none;font-size:10px;letter-spacing:.14em;margin-top:12px}
+.secondary{background:#fff;color:#111;border:1px solid #111}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<main>
+<div class="brand">THUGWANNABE</div>
+<h1 id="heading">Verifying your payment.</h1>
+<p id="status">Please wait while we confirm your transaction securely.</p>
+<div class="ref" id="reference"></div>
+<a id="primary" href="world.html" style="display:none">CONTINUE SHOPPING</a>
+<a id="secondary" class="secondary" href="account.html" style="display:none">MY ACCOUNT</a>
+</main>
+<script>
+const SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+const SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const params=new URLSearchParams(location.search);
+const reference=params.get('reference');
+const heading=document.getElementById('heading');
+const status=document.getElementById('status');
+const refEl=document.getElementById('reference');
+const primary=document.getElementById('primary');
+const secondary=document.getElementById('secondary');
+refEl.textContent=reference||'';
+function showLinks(){primary.style.display='block';secondary.style.display='block'}
+(async()=>{
+  if(!reference){
+    heading.textContent='Payment not confirmed.';
+    status.textContent='No Paystack transaction reference was returned. Your order has not been marked as paid.';
+    showLinks(); return;
+  }
+  try{
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    if(!session){
+      heading.textContent='Sign in to verify.';
+      status.textContent='Your payment reference is محفوظ. Sign in to your account, then contact support if your order status does not update.';
+      showLinks(); return;
+    }
+    const {data,error}=await supabaseClient.functions.invoke('verify-paystack-payment',{body:{reference}});
+    if(error) throw error;
+    if(data?.paid){
+      const pending=JSON.parse(localStorage.getItem('tw_checkout_pending')||'null');
+      const orders=JSON.parse(localStorage.getItem('tw_orders')||'[]');
+      const orderRef=data.orderNumber||pending?.orderNumber||reference;
+      if(!orders.some(x=>x.reference===orderRef)){
+        orders.unshift({
+          reference:orderRef,date:pending?.date||new Date().toISOString(),items:pending?.items||[],
+          subtotal:Number(pending?.subtotal||0),discount:Number(pending?.discount||0),
+          shipping:Number(pending?.shipping||0),total:Number(pending?.total||0),
+          customer:pending?.customer||{},statusIndex:0,
+          statusNote:'Payment confirmed. Your order is being prepared.'
+        });
+        localStorage.setItem('tw_orders',JSON.stringify(orders));
+      }
+      localStorage.removeItem('tw_bag');localStorage.removeItem('tw_promo');localStorage.removeItem('tw_checkout_pending');
+      heading.textContent='Payment confirmed.';
+      status.textContent='Your THUGWANNABE order is now marked as paid.';
+      refEl.textContent=orderRef;
+      primary.href='track.html';primary.textContent='TRACK YOUR ORDER';
+      showLinks();
+    }else{
+      heading.textContent='Payment still pending.';
+      status.textContent=data?.message||'We have not received confirmation yet. Do not pay again until you check your Paystack transaction status.';
+      showLinks();
+    }
+  }catch(error){
+    console.error(error);
+    heading.textContent='We could not verify yet.';
+    status.textContent='Your payment may still be processing. Keep your reference and check your order again shortly. Do not make a second payment without checking the first transaction.';
+    showLinks();
+  }
+})();
+</script>
+</body>
+</html>
