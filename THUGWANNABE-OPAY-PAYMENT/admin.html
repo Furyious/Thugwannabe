@@ -56,6 +56,7 @@ async function productModal(p={}){
   <div class="field"><label>SLUG</label><input id="pslug" value="${esc(p.slug)}" placeholder="product-name"></div>
   <div class="field"><label>STOCK</label><input id="pstock" type="number" min="0" value="${p.stock??0}"></div>
   <div class="field"><label>BADGE</label><input id="pbadge" value="${esc(p.badge)}" placeholder="NEW / LIMITED"></div>
+  <div class="field full"><label><input id="pnewarrival" type="checkbox" ${p.is_new_arrival===true?"checked":""} style="width:auto;margin-right:8px"> FEATURE IN NEW ARRIVALS</label><div class="sub">Only selected products appear in the New Arrivals section.</div></div>
   <div class="field"><label>TYPE</label><select id="ptype"><option value="drop" ${p.type==='drop'?'selected':''}>drop</option><option value="archive" ${p.type==='archive'?'selected':''}>archive</option></select></div>
   <div class="field"><label>STATUS</label><select id="pstatus"><option value="draft" ${p.status==='draft'?'selected':''}>draft</option><option value="active" ${p.status==='active'?'selected':''}>active</option><option value="archived" ${p.status==='archived'?'selected':''}>archived</option></select></div>
   <div class="field full"><label>MAIN PRODUCT IMAGE — UPLOAD FROM PHONE</label><input id="pimageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div id="mainImagePreview" class="sub" style="margin-top:8px">${p.image_url?`Current image: <a href="${esc(p.image_url)}" target="_blank" rel="noopener">OPEN</a>`:'No image selected'}</div></div>
@@ -95,7 +96,7 @@ async function productModal(p={}){
      const sizeList=document.getElementById('psizes').value.split(',').map(x=>x.trim()).filter(Boolean);
      if(new Set(sizeList.map(x=>x.toLowerCase())).size!==sizeList.length)throw new Error('Each size can only be listed once.');
      const tagList=document.getElementById('ptags').value.split(',').map(x=>x.trim()).filter(Boolean);
-     const payload={name,price,sku:document.getElementById('psku').value.trim()||null,slug:document.getElementById('pslug').value.trim()||null,stock:Number(document.getElementById('pstock').value||0),badge:document.getElementById('pbadge').value.trim()||null,type:document.getElementById('ptype').value,status:document.getElementById('pstatus').value,image_url:p.image_url||null,description:document.getElementById('pdesc').value.trim()||null,sizes:sizeList,tags:tagList,gallery:gallery};
+     const payload={name,price,sku:document.getElementById('psku').value.trim()||null,slug:document.getElementById('pslug').value.trim()||null,stock:Number(document.getElementById('pstock').value||0),badge:document.getElementById('pbadge').value.trim()||null,is_new_arrival:document.getElementById('pnewarrival').checked,type:document.getElementById('ptype').value,status:document.getElementById('pstatus').value,image_url:p.image_url||null,description:document.getElementById('pdesc').value.trim()||null,sizes:sizeList,tags:tagList,gallery:gallery};
      const q=p.id?sb.from('products').update(payload).eq('id',p.id).select().single():sb.from('products').insert(payload).select().single();
      const {data:product,error}=await q;if(error)throw error;const id=product.id;
      let mainUrl=product.image_url||null;
