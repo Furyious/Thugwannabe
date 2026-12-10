@@ -49,7 +49,7 @@ function showLinks(){primary.style.display='block';secondary.style.display='bloc
     const {data:{session}}=await supabaseClient.auth.getSession();
     if(!session){
       heading.textContent='Sign in to verify.';
-      status.textContent='Your payment reference is محفوظ. Sign in to your account, then contact support if your order status does not update.';
+      status.textContent='Your payment reference is saved. Sign in to your account, then contact support if your order status does not update.';
       showLinks(); return;
     }
     const {data,error}=await supabaseClient.functions.invoke('verify-paystack-payment',{body:{reference}});
