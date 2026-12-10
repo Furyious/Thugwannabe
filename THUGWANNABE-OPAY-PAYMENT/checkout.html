@@ -53,7 +53,8 @@ async function syncBagToServer(){
     }
   }
   for(const x of bag){
-    const productQuery=twSupabase.from('products').select('id').eq('status','active');\n    const {data:product,error:pe}=x.id?await productQuery.eq('id',x.id).maybeSingle():await productQuery.eq('name',x.name).maybeSingle();
+    const productQuery=twSupabase.from('products').select('id').eq('status','active');
+    const {data:product,error:pe}=x.id?await productQuery.eq('id',x.id).maybeSingle():await productQuery.eq('name',x.name).maybeSingle();
     if(pe) throw pe;
     if(!product) throw new Error('Product unavailable: '+x.name);
     const {data:variant,error:ve}=await twSupabase.from('product_variants').select('id').eq('product_id',product.id).eq('size',x.size).maybeSingle();
