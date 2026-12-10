@@ -46,7 +46,7 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <button class="menu" onclick="openMenu()">Menu</button>
 <a class="logo" href="#" onclick="home()">THUGWANNABE</a>
 <nav class="nav"><a href="#shop">Shop</a><a href="#new">New</a><a href="#collections">Collections</a><a href="#journal">Journal</a><a href="lookbook.html">Lookbook</a><a href="drop.html">DROP 01</a><a href="journal.html">JOURNAL</a></nav>
-<div class="actions"><button onclick="alert('Search coming soon')">Search</button><button class="accountBtn" onclick="location.href='account.html'" aria-label="Account">ACCOUNT</button><button onclick="alert('Your bag is empty')">Bag (0)</button></div>
+<div class="actions"><button onclick="alert('Search coming soon')">Search</button><button class="accountBtn" onclick="location.href='account.html'" aria-label="Account">ACCOUNT</button><button onclick="location.href='bag.html'">Bag (<span id="worldBagCount">0</span>)</button></div>
 </header>
 
 <main id="homePage">
@@ -79,21 +79,23 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 
 <section class="product" id="product">
 <button class="back" onclick="home()">← Back to shop</button>
-<div class="productLayout"><div class="gallery"><img id="pimg1"><img id="pimg2"></div><div class="details"><div class="eyebrow">THUGWANNABE</div><h1 id="pname"></h1><div class="bigprice" id="pprice"></div><p class="desc" id="pdesc"></p><div class="eyebrow" style="margin-top:28px">Select size</div><div class="sizes" id="sizes"></div><button class="add" onclick="alert('Added to bag — demo only.')">Add to bag</button></div></div>
+<div class="productLayout"><div class="gallery"><img id="pimg1"><img id="pimg2"></div><div class="details"><div class="eyebrow">THUGWANNABE</div><h1 id="pname"></h1><div class="bigprice" id="pprice"></div><p class="desc" id="pdesc"></p><div class="eyebrow" style="margin-top:28px">Select size</div><div class="sizes" id="sizes"></div><button class="add" id="worldAdd" onclick="addWorldToBag()">Add to bag</button></div></div>
 </section>
 
 <script>
-let products=[];
+let products=[],activeProduct=null,selectedSize='M';
 const fallbackProducts=[{name:"Heavyweight Tee",price:"Preview only",img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85",desc:"A substantial everyday tee with a relaxed silhouette and clean finish."},{name:"Studio Overshirt",price:"Preview only",img:"https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85",desc:"A versatile overshirt designed to layer through changing days."}];
-function mapProduct(x,i){const gallery=(x.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(v=>v.image_url).filter(Boolean);return {id:x.id,name:x.name,price:'₦'+Number(x.price||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2}),amount:Number(x.price||0),img:x.image_url||gallery[0]||fallbackProducts[i%fallbackProducts.length].img,desc:x.description||'',gallery};}
+function mapProduct(x,i){const gallery=(x.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(v=>v.image_url).filter(Boolean);return {id:x.id,name:x.name,price:'₦'+Number(x.price||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2}),amount:Number(x.price||0),collection:x.type||'drop',img:x.image_url||gallery[0]||fallbackProducts[i%fallbackProducts.length].img,desc:x.description||'',gallery};}
 function renderWorld(){grid.innerHTML=products.map(card).join('');selected.innerHTML=products.slice().reverse().map((p,i)=>card(p,products.length-1-i)).join('');}
 async function loadWorldProducts(){try{const {data,error}=await twSupabase.from('products').select('*,product_images(*)').eq('status','active').order('created_at',{ascending:false});if(error)throw error;if(data&&data.length)products=data.map(mapProduct);else products=fallbackProducts;renderWorld();}catch(e){console.warn('Products:',e.message);products=fallbackProducts;renderWorld();}}
 function card(p,i){return `<article class="card"><button style="width:100%;text-align:left" onclick="product(${i})"><div class="pic"><img src="${p.img}" alt="${p.name}"><span class="quick">View product</span></div><div class="info"><div class="name">${p.name}</div><div class="price">${p.price}</div></div></button></article>`}
-function product(i){let p=products[i];homePage.style.display="none";footer.style.display="none";document.querySelector(".product").style.display="block";header.style.color="#111";pimg1.src=p.img;pimg2.src=(p.gallery&&p.gallery[1])||p.img;pname.textContent=p.name;pprice.textContent=p.price;pdesc.textContent=p.desc;sizes.innerHTML=(p.sizes||["XS","S","M","L","XL"]).map((s,n)=>`<button class="size ${n==2?"active":""}" onclick="size(this)">${s}</button>`).join("");scrollTo(0,0)}
-function size(x){document.querySelectorAll(".size").forEach(b=>b.classList.remove("active"));x.classList.add("active")}
+function product(i){let p=products[i];activeProduct=p;selectedSize='M';homePage.style.display="none";footer.style.display="none";document.querySelector(".product").style.display="block";header.style.color="#111";pimg1.src=p.img;pimg2.src=(p.gallery&&p.gallery[1])||p.img;pname.textContent=p.name;pprice.textContent=p.price;pdesc.textContent=p.desc;const add=document.getElementById('worldAdd');add.disabled=!p.id;add.textContent=p.id?'ADD TO BAG':'PREVIEW ONLY';sizes.innerHTML=(p.sizes||["XS","S","M","L","XL"]).map((s,n)=>`<button class="size ${n==2?"active":""}" onclick="size(this)">${s}</button>`).join("");scrollTo(0,0)}
+function size(x){document.querySelectorAll(".size").forEach(b=>b.classList.remove("active"));x.classList.add("active");selectedSize=x.textContent.trim()}
+function updateWorldBagCount(){try{const b=JSON.parse(localStorage.getItem('tw_bag')||'[]');document.getElementById('worldBagCount').textContent=b.reduce((n,x)=>n+(Number(x.qty)||0),0)}catch(e){document.getElementById('worldBagCount').textContent='0'}}
+function addWorldToBag(){if(!activeProduct||!activeProduct.id){return}const b=JSON.parse(localStorage.getItem('tw_bag')||'[]'),key=activeProduct.id+'-'+selectedSize,found=b.find(x=>x.key===key);if(found)found.qty=(Number(found.qty)||1)+1;else b.push({key,id:activeProduct.id,collection:activeProduct.collection||'drop',name:activeProduct.name,price:Number(activeProduct.amount)||0,img:activeProduct.img,size:selectedSize,qty:1});localStorage.setItem('tw_bag',JSON.stringify(b));updateWorldBagCount();const add=document.getElementById('worldAdd');add.textContent='ADDED TO BAG';setTimeout(()=>{if(add.isConnected)add.textContent='ADD TO BAG'},1300)}
 function home(){document.querySelector(".product").style.display="none";homePage.style.display="block";footer.style.display="block";header.style.color="#fff";scrollTo(0,0)}
 function openMenu(){mobileNav.style.display="block"}function closeMenu(){mobileNav.style.display="none"}
-loadWorldProducts();
+updateWorldBagCount();\nloadWorldProducts();
 </script>
 <div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
 <div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
