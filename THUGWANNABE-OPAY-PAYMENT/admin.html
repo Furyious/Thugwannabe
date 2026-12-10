@@ -67,7 +67,7 @@ async function productModal(p={}){
  function renderVariants(){
    const raw=document.getElementById('psizes').value.split(',').map(x=>x.trim()).filter(Boolean);
    const map=new Map(variants.map(v=>[String(v.size),v]));
-   document.getElementById('variantEditor').innerHTML=raw.length?raw.map(size=>{const v=map.get(size)||{};return `<div class="row" style="grid-template-columns:1fr 1fr 1fr;min-width:0"><div><b>${esc(size)}</b></div><div><input class="vstock" data-size="${esc(size)}" type="number" min="0" value="${v.stock_quantity??0}" placeholder="Stock"></div><div><input class="vsku" data-size="${esc(size)}" value="${esc(v.sku)}" placeholder="Variant SKU"></div></div>`}).join(''):'<div class="empty">Add sizes above to manage size inventory.</div>';
+   document.getElementById('variantEditor').innerHTML=raw.length?raw.map(size=>{const v=map.get(size)||{};const reserved=Number(v.reserved_quantity||0),stock=Number(v.stock_quantity||0);return `<div class="row" style="grid-template-columns:1fr 1fr 1fr;min-width:0"><div><b>${esc(size)}</b><div class="sub">Reserved: ${reserved} · Available: ${Math.max(0,stock-reserved)}</div></div><div><input class="vstock" data-size="${esc(size)}" type="number" min="${reserved}" step="1" value="${stock}" placeholder="Total stock" title="Total stock includes reserved units"></div><div><input class="vsku" data-size="${esc(size)}" value="${esc(v.sku)}" placeholder="Variant SKU"></div></div>`}).join(''):'<div class="empty">Add sizes above to manage size inventory.</div>';
  }
  function imageFiles(inputId){return [...(document.getElementById(inputId)?.files||[])];}
  function validateImageFiles(files){
@@ -85,10 +85,15 @@ async function productModal(p={}){
    const btn=document.getElementById('saveProduct');btn.disabled=true;btn.textContent='SAVING…';
    try{
      const name=document.getElementById('pname').value.trim(); if(!name)throw new Error('Product name is required.');
+     const priceRaw=document.getElementById('pprice').value,stockRaw=document.getElementById('pstock').value;
+     const price=Number(priceRaw),stock=Number(stockRaw);
+     if(priceRaw===''||!Number.isFinite(price)||price<0)throw new Error('Enter a valid product price (zero is allowed for drafts).');
+     if(stockRaw===''||!Number.isInteger(stock)||stock<0)throw new Error('Product stock must be a whole number of zero or more.');
      const mainFiles=imageFiles('pimageFile'),galleryFiles=imageFiles('pgalleryFiles');validateImageFiles(mainFiles);validateImageFiles(galleryFiles);if(mainFiles.length>1)throw new Error('Choose only one main image.');
      const sizeList=document.getElementById('psizes').value.split(',').map(x=>x.trim()).filter(Boolean);
+     if(new Set(sizeList.map(x=>x.toLowerCase())).size!==sizeList.length)throw new Error('Each size can only be listed once.');
      const tagList=document.getElementById('ptags').value.split(',').map(x=>x.trim()).filter(Boolean);
-     const payload={name,price:Number(document.getElementById('pprice').value||0),sku:document.getElementById('psku').value.trim()||null,slug:document.getElementById('pslug').value.trim()||null,stock:Number(document.getElementById('pstock').value||0),badge:document.getElementById('pbadge').value.trim()||null,type:document.getElementById('ptype').value,status:document.getElementById('pstatus').value,image_url:p.image_url||null,description:document.getElementById('pdesc').value.trim()||null,sizes:sizeList,tags:tagList,gallery:gallery};
+     const payload={name,price,sku:document.getElementById('psku').value.trim()||null,slug:document.getElementById('pslug').value.trim()||null,stock:Number(document.getElementById('pstock').value||0),badge:document.getElementById('pbadge').value.trim()||null,type:document.getElementById('ptype').value,status:document.getElementById('pstatus').value,image_url:p.image_url||null,description:document.getElementById('pdesc').value.trim()||null,sizes:sizeList,tags:tagList,gallery:gallery};
      const q=p.id?sb.from('products').update(payload).eq('id',p.id).select().single():sb.from('products').insert(payload).select().single();
      const {data:product,error}=await q;if(error)throw error;const id=product.id;
      let mainUrl=product.image_url||null;
@@ -96,7 +101,7 @@ async function productModal(p={}){
      const newGallery=[];for(let i=0;i<galleryFiles.length;i++){const f=galleryFiles[i],ext=f.name.split('.').pop().toLowerCase();newGallery.push(await uploadImage(f,`products/${id}/gallery-${Date.now()}-${i}.${ext}`))}
      const galleryList=[...gallery,...newGallery];
      const rGallery=await sb.from('products').update({gallery:galleryList}).eq('id',id);if(rGallery.error)throw rGallery.error;
-     const rows=[...document.querySelectorAll('#variantEditor .vstock')].map(el=>({size:el.dataset.size,stock_quantity:Number(el.value||0),sku:document.querySelector(`.vsku[data-size="${CSS.escape(el.dataset.size)}"]`)?.value.trim()||null}));
+     const rows=[...document.querySelectorAll('#variantEditor .vstock')].map(el=>({size:el.dataset.size,stock_quantity:Number(el.value),sku:document.querySelector(`.vsku[data-size="${CSS.escape(el.dataset.size)}"]`)?.value.trim()||null}));if(rows.some(v=>!Number.isInteger(v.stock_quantity)||v.stock_quantity<0))throw new Error('Every size stock value must be a whole number of zero or more.');
      const existing=(await sb.from('product_variants').select('id,size').eq('product_id',id)).data||[]; const bySize=new Map(existing.map(v=>[v.size,v]));
      for(const v of rows){const old=bySize.get(v.size);let res=old?await sb.from('product_variants').update({stock_quantity:v.stock_quantity,sku:v.sku}).eq('id',old.id):await sb.from('product_variants').insert({product_id:id,size:v.size,stock_quantity:v.stock_quantity,sku:v.sku});if(res.error)throw new Error('Variant '+v.size+': '+res.error.message)}
      const delImages=await sb.from('product_images').delete().eq('product_id',id);if(delImages.error)throw delImages.error;
