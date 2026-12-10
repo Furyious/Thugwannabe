@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Track Order — THUGWANNABE</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f5f1;color:#111;font-family:Arial,sans-serif}a{color:inherit;text-decoration:none}.top{padding:20px 5vw;border-bottom:1px solid #ddd;font-weight:800;letter-spacing:-.04em}.wrap{max-width:900px;margin:auto;padding:60px 5vw}.intro{margin-bottom:35px}.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#666}.intro h1{font-size:clamp(42px,7vw,76px);letter-spacing:-.07em;margin:10px 0}.form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin-bottom:45px}.form input{padding:16px;border:1px solid #bbb;background:#fff;font:inherit}.btn{padding:16px 22px;border:0;background:#111;color:#fff;text-transform:uppercase;letter-spacing:.12em;font-size:10px;cursor:pointer}.error{display:none;color:#a00;font-size:12px;margin-top:-32px;margin-bottom:30px}.card{background:#fff;padding:30px;border:1px solid #ddd}.orderhead{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #ddd;padding-bottom:20px}.ref{font-weight:700;letter-spacing:.08em}.date{font-size:11px;color:#666}.steps{display:grid;grid-template-columns:repeat(5,1fr);margin:42px 0 30px}.step{text-align:center;position:relative}.step:not(:last-child):after{content:"";position:absolute;top:13px;left:50%;width:100%;height:1px;background:#ddd;z-index:0}.dot{width:28px;height:28px;border-radius:50%;border:1px solid #bbb;background:#fff;margin:auto;display:grid;place-items:center;font-size:11px;position:relative;z-index:1}.step.done .dot,.step.current .dot{background:#111;color:#fff;border-color:#111}.label{font-size:9px;letter-spacing:.08em;text-transform:uppercase;margin-top:10px}.step.current .label{font-weight:700}.details{border-top:1px solid #ddd;padding-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:12px}.muted{color:#666;font-size:11px;margin-top:6px}.empty{text-align:center;padding:50px 0;color:#666}.actions{margin-top:28px;display:flex;gap:18px;font-size:10px;letter-spacing:.1em;text-transform:uppercase}.actions a{border-bottom:1px solid #111;padding-bottom:5px}@media(max-width:700px){.wrap{padding:40px 16px}.form{grid-template-columns:1fr}.steps{grid-template-columns:1fr;gap:18px}.step{text-align:left;display:grid;grid-template-columns:36px 1fr;align-items:center}.step:not(:last-child):after{left:13px;top:28px;width:1px;height:28px}.label{margin:0}.details{grid-template-columns:1fr}.orderhead{flex-direction:column}}
+</style>
+<style id="tw-notifications">
+.twNotice{margin:18px 0;padding:16px 18px;border:1px solid #ddd;background:#fafafa;display:none}.twNotice.show{display:block}.twNotice b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}.twNotice span{font-size:12px;color:#666}.twNotifyBtn{margin-top:12px;border:1px solid #111;background:#111;color:#fff;padding:11px 15px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.twNotifyPanel{margin-top:28px;border-top:1px solid #ddd;padding-top:22px}.twNotifyPanel h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em}.twNotif{padding:14px 0;border-bottom:1px solid #e5e5e5}.twNotif strong{display:block;font-size:12px}.twNotif small{display:block;margin-top:5px;color:#777;font-size:10px}
+</style>
+
+<style id="tw-premium-ux">
+.tw-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:transparent;z-index:99999}.tw-progress i{display:block;height:100%;width:0;background:#111}
+.tw-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:13px 18px;font:10px Arial;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:9999}.tw-toast.show{opacity:1;transform:translate(-50%,0)}
+.tw-backtop{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border:1px solid #111;background:#f5f3ef;color:#111;border-radius:50%;font:12px Arial;z-index:999;opacity:0;pointer-events:none;transition:.3s}.tw-backtop.show{opacity:1;pointer-events:auto}
+.tw-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.tw-reveal.tw-in{opacity:1;transform:none}
+.tw-focus:focus-visible{outline:2px solid #111;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.tw-reveal{opacity:1;transform:none;transition:none}.tw-toast{transition:none}}
+</style>
+
+<!-- THUGWANNABE SUPABASE BACKEND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.TW_SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
+</script>
+
+</head><body><div class="top"><a href="world.html">THUGWANNABE</a></div><main class="wrap"><div class="intro"><span class="eyebrow">ORDER SERVICE</span><h1>Track your order.</h1><p>Enter the reference from your order confirmation.</p></div><form class="form" id="form"><input id="ref" placeholder="Order reference e.g. TW-ABC123" required><input id="email" type="email" placeholder="Email address" required><button class="btn">Track order</button></form><div class="error" id="error">We couldn't find an order matching those details.</div><section id="result"></section><div class="actions"><a href="account.html">My account</a><a href="world.html">Continue shopping</a></div></main><script>const orders=()=>{try{return JSON.parse(localStorage.getItem('tw_orders')||'[]')}catch(e){return[]}};function esc(s){return String(s||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}function render(o){const stages=['Placed','Confirmed','Processing','Shipped','Delivered'];let idx=Number(o.statusIndex??2);idx=Math.max(0,Math.min(4,idx));document.getElementById('result').innerHTML=`<div class="card"><div class="orderhead"><div><div class="eyebrow">ORDER</div><div class="ref">${esc(o.reference)}</div></div><div class="date">${new Date(o.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}</div></div><div class="steps">${stages.map((s,i)=>`<div class="step ${i<idx?'done':''} ${i===idx?'current':''}"><div class="dot">${i<idx?'✓':i+1}</div><div class="label">${s}</div></div>`).join('')}</div><p><strong>${stages[idx]}</strong> — ${esc(o.statusNote||'Your order is moving through the THUGWANNABE order process.')}</p><div class="details"><div><strong>Delivery address</strong><div class="muted">${esc(o.customer?.name)}<br>${esc(o.customer?.address)}, ${esc(o.customer?.city)}<br>${esc(o.customer?.country)}</div></div><div><strong>Order total</strong><div class="muted">$${Number(o.total||0).toFixed(2)}</div></div></div></div>`}document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();let r=ref.value.trim().toUpperCase(), em=email.value.trim().toLowerCase();let o=orders().find(x=>String(x.reference).toUpperCase()===r&&String(x.customer?.email||'').toLowerCase()===em);error.style.display=o?'none':'block';if(o)render(o)});</script>
+<section class="twNotifyPanel" id="notifications">
+<h3>Order notifications</h3>
+<div id="twNotifList"></div>
+</section>
+<script>
+(function(){
+ const key='twNotifications';
+ function get(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return[]}}
+ function save(a){localStorage.setItem(key,JSON.stringify(a))}
+ function render(){const box=document.getElementById('twNotifList');if(!box)return;const a=get();box.innerHTML=a.length?a.map(n=>`<div class="twNotif"><strong>${n.title}</strong><small>${n.text}</small></div>`).join(''):'<div class="twNotif"><small>No new notifications.</small></div>'}
+ window.twAddNotification=function(title,text){const a=get();a.unshift({title,text,time:Date.now()});save(a.slice(0,20));render()}
+ window.twNotifications= get; render();
+})();
+</script>
+
+<div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
+<script>
+(function(){
+ const bar=document.querySelector('.tw-progress i'), top=document.getElementById('twTop'), toast=document.getElementById('twToast');
+ function progress(){let h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?(scrollY/h*100):0)+'%';top.classList.toggle('show',scrollY>500)}
+ addEventListener('scroll',progress,{passive:true});progress();
+ top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+ document.querySelectorAll('a,button,input,select').forEach(x=>x.classList.add('tw-focus'));
+ const els=document.querySelectorAll('section,.section,.product,.card,.editorial,.journal,.news,.block');
+ if('IntersectionObserver' in window){let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('tw-in')}),{threshold:.08});els.forEach(e=>{e.classList.add('tw-reveal');io.observe(e)})}
+ window.twToast=function(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>toast.classList.remove('show'),2200)}
+ document.addEventListener('click',e=>{let a=e.target.closest('[data-toast]');if(a){e.preventDefault();twToast(a.dataset.toast)}});
+})();
+</script>
+
+<script id="tw-backend-bridge">
+window.TWBackend={
+  async products(collection){
+    let q=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});
+    if(collection) q=q.eq('type',collection==='archive'?'archive':'drop');
+    const {data,error}=await q; if(error) throw error; return data||[];
+  },
+  async cart(){
+    const {data:{user}}=await twSupabase.auth.getUser(); if(!user) return null;
+    const {data:cart,error}=await twSupabase.from('carts').select('id,cart_items(*,products(*),product_variants(*))').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; return cart;
+  },
+  async addToCart(productId,variantId,quantity=1){
+    const {data,error}=await twSupabase.rpc('add_to_cart',{p_product_id:productId,p_variant_id:variantId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async updateCartItem(itemId,quantity){
+    const {data,error}=await twSupabase.rpc('update_cart_item_quantity',{p_item_id:itemId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async removeCartItem(itemId){
+    const {data,error}=await twSupabase.rpc('remove_cart_item',{p_item_id:itemId});
+    if(error) throw error; return data;
+  },
+  async placeOrder(shipping,billing=null,paymentMethod='demo',notes=null,promoCode=null){
+    const {data,error}=await twSupabase.rpc('place_order',{p_shipping_address:shipping,p_billing_address:billing,p_payment_method:paymentMethod,p_notes:notes,p_promo_code:promoCode});
+    if(error) throw error; return data;
+  }
+};
+</script>
+
+<script src="site-images.js"></script></body></html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THUGWANNABE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap');
+:root{--ink:#111;--paper:#f5f3ef;--muted:#77736d;--line:#d9d6d0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}a{text-decoration:none;color:inherit}button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+.announcement{background:#111;color:#fff;text-align:center;padding:9px;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.header{position:absolute;z-index:5;top:34px;width:100%;padding:22px 4vw;display:flex;align-items:center;justify-content:space-between;color:#fff}.logo{font-weight:600;letter-spacing:.18em;font-size:15px}.nav{display:flex;gap:28px;font-size:11px;text-transform:uppercase;letter-spacing:.1em}.actions{display:flex;gap:18px;font-size:11px;text-transform:uppercase}.menu{display:none;color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:.1em}
+.hero{height:calc(100vh - 34px);min-height:600px;position:relative;overflow:hidden;color:#fff;background:#222}.hero img{width:100%;height:100%;object-fit:cover;filter:brightness(.7)}.heroText{position:absolute;left:6vw;bottom:9vh}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase}.hero h1{font-family:"Playfair Display",serif;font-size:clamp(52px,8vw,110px);line-height:.92;font-weight:500;margin:18px 0 25px}.btn{display:inline-block;background:#fff;padding:14px 21px;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.section{padding:90px 4vw}.head{display:flex;justify-content:space-between;align-items:end;margin-bottom:30px}.head h2{font:500 clamp(34px,4vw,54px) "Playfair Display",serif;margin:0}.view{font-size:10px;text-transform:uppercase;letter-spacing:.13em;border-bottom:1px solid;padding-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.pic{aspect-ratio:3/4;overflow:hidden;background:#e5e2dc;position:relative}.pic img{width:100%;height:100%;object-fit:cover;transition:.5s}.card:hover img{transform:scale(1.035)}.quick{position:absolute;bottom:12px;left:12px;right:12px;background:#fff;padding:13px;text-align:center;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:0;transition:.25s}.card:hover .quick{opacity:1}.info{padding:13px 2px}.name{font-size:13px}.price{font-size:12px;color:var(--muted);margin-top:5px}
+.editorial{display:grid;grid-template-columns:1.1fr .9fr;min-height:620px}.editorial img{width:100%;height:100%;object-fit:cover}.editorialText{padding:7vw;background:#dedbd4;display:flex;justify-content:center;flex-direction:column}.editorialText h2{font:500 clamp(42px,5vw,72px)/.98 "Playfair Display",serif;margin:15px 0 25px}.editorialText p{max-width:420px;color:#57534e;line-height:1.7;font-size:14px}.journal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.journal img{width:100%;aspect-ratio:4/3;object-fit:cover}.journal h3{font:500 24px "Playfair Display",serif;margin:13px 0 5px}.journal p{font-size:12px;color:var(--muted)}
+.news{background:#111;color:#fff;text-align:center;padding:85px 5vw}.news h2{font:500 45px "Playfair Display",serif;margin:0 0 10px}.news p{font-size:13px;color:#aaa}.form{max-width:500px;margin:25px auto 0;border-bottom:1px solid #777;display:flex}.form input{flex:1;background:none;border:0;outline:0;color:#fff;padding:14px 0}.form button{color:#fff;text-transform:uppercase;font-size:10px;letter-spacing:.12em}
+footer{background:#111;color:#fff;padding:50px 4vw 25px;border-top:1px solid #333}.foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}.footTitle{font-size:12px;letter-spacing:.13em}.foot a{display:block;color:#aaa;font-size:12px;margin:10px 0}.copy{margin-top:50px;color:#666;font-size:10px}
+.mobileNav{display:none;position:fixed;inset:0;background:var(--paper);z-index:20;padding:90px 8vw}.mobileNav a{display:block;font:500 38px "Playfair Display",serif;margin:20px 0}.close{position:absolute;right:7vw;top:22px;font-size:28px}
+.product{display:none;padding:125px 4vw 80px;min-height:100vh}.back{font-size:10px;text-transform:uppercase;letter-spacing:.13em;margin-bottom:30px}.productLayout{display:grid;grid-template-columns:1.2fr .8fr;gap:40px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gallery img{width:100%;aspect-ratio:3/4;object-fit:cover}.details{padding:15px 3vw}.details h1{font:500 50px "Playfair Display",serif;margin:10px 0}.bigprice{color:var(--muted);margin-bottom:28px}.desc{font-size:14px;line-height:1.7;color:#555}.sizes{display:flex;gap:8px;margin:25px 0}.size{border:1px solid var(--line);padding:12px 17px;font-size:11px}.size.active{background:#111;color:#fff}.add{width:100%;background:#111;color:#fff;padding:17px;text-transform:uppercase;letter-spacing:.12em;font-size:10px}
+@media(max-width:800px){.header{padding:18px 5vw}.menu{display:block}.nav{display:none}.actions{gap:12px}.hero{min-height:680px}.hero h1{font-size:58px}.section{padding:65px 5vw}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.quick{display:none}.editorial{grid-template-columns:1fr}.editorial img{height:80vw}.editorialText{min-height:430px;padding:12vw 7vw}.journal{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}.product{padding:105px 5vw 50px}.productLayout{grid-template-columns:1fr}.details{padding:15px 0}.details h1{font-size:40px}}
+.accountBtn{display:inline-flex!important;align-items:center;justify-content:center;background:none;border:0;color:inherit;font:inherit;font-size:10px;letter-spacing:.14em;cursor:pointer;padding:8px 4px;opacity:1!important}.accountBtn:hover{text-decoration:underline;text-underline-offset:4px}@media(max-width:800px){.accountBtn{display:inline-flex!important}}
+</style>
+
+<style id="tw-premium-ux">
+.tw-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:transparent;z-index:99999}.tw-progress i{display:block;height:100%;width:0;background:#111}
+.tw-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:13px 18px;font:10px Arial;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:9999}.tw-toast.show{opacity:1;transform:translate(-50%,0)}
+.tw-backtop{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border:1px solid #111;background:#f5f3ef;color:#111;border-radius:50%;font:12px Arial;z-index:999;opacity:0;pointer-events:none;transition:.3s}.tw-backtop.show{opacity:1;pointer-events:auto}
+.tw-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.tw-reveal.tw-in{opacity:1;transform:none}
+.tw-focus:focus-visible{outline:2px solid #111;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.tw-reveal{opacity:1;transform:none;transition:none}.tw-toast{transition:none}}
+</style>
+
+<!-- THUGWANNABE SUPABASE BACKEND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.TW_SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
+</script>
+
+</head>
+<body>
+<div class="announcement">Complimentary shipping on orders over $150</div>
+<header class="header" id="header">
+<button class="menu" onclick="openMenu()">Menu</button>
+<a class="logo" href="#" onclick="home()">THUGWANNABE</a>
+<nav class="nav"><a href="#shop">Shop</a><a href="#new">New</a><a href="#collections">Collections</a><a href="#journal">Journal</a><a href="lookbook.html">Lookbook</a><a href="drop.html">DROP 01</a><a href="journal.html">JOURNAL</a></nav>
+<div class="actions"><button onclick="alert('Search coming soon')">Search</button><button class="accountBtn" onclick="location.href='account.html'" aria-label="Account">ACCOUNT</button><button onclick="alert('Your bag is empty')">Bag (0)</button></div>
+</header>
+
+<main id="homePage">
+<section class="hero">
+<img data-site-image="site_image_world_hero" src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=85" alt="Fashion campaign">
+<div class="heroText"><div class="eyebrow">New collection / 2026</div><h1>Made for<br>the in-between.</h1><a class="btn" href="#new">Shop new arrivals</a></div>
+</section>
+
+<section class="section" id="new"><div class="head"><h2>New arrivals</h2><a class="view" href="#shop">View all</a></div><div class="grid" id="grid"></div></section>
+
+<section class="editorial" id="collections">
+<img data-site-image="site_image_world_collection" src="https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=1200&q=85" alt="Collection">
+<div class="editorialText"><div class="eyebrow">The collection</div><h2>Quiet confidence.</h2><p>A considered wardrobe built around strong silhouettes, useful layers and pieces that stay relevant beyond a season.</p><a class="view" style="width:max-content" href="#new">Explore collection</a></div>
+</section>
+
+<section class="section" id="shop"><div class="head"><h2>Selected pieces</h2><a class="view" href="#new">Shop all</a></div><div class="grid" id="selected"></div></section>
+
+<section class="section" id="journal"><div class="head"><h2>Journal</h2><span class="view">Stories & notes</span></div><div class="journal">
+<article><img data-site-image="site_image_world_journal_01" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85"><h3>Form follows feeling</h3><p>Inside the thinking behind the new collection.</p></article>
+<article><img data-site-image="site_image_world_journal_02" src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1000&q=85"><h3>Objects in motion</h3><p>Clothing designed for everyday movement.</p></article>
+<article><img data-site-image="site_image_world_journal_03" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=85"><h3>A slower wardrobe</h3><p>Why fewer, better pieces matter.</p></article>
+</div></section>
+
+<section class="news"><h2>Stay in the loop.</h2><p>New releases, stories and collection updates.</p><form class="form" onsubmit="event.preventDefault();alert('Thanks for subscribing.')"><input type="email" placeholder="Email address" required><button>Subscribe</button></form></section>
+</main>
+
+<footer id="footer"><div class="foot"><div><div class="footTitle">THUGWANNABE</div></div><div><div class="footTitle">SHOP</div><a href="#new">New arrivals</a><a href="#shop">Clothing</a><a href="#collections">Collections</a></div><div><div class="footTitle">INFO</div><a href="#">About</a><a href="#">Shipping</a><a href="#">Returns</a></div><div><div class="footTitle">FOLLOW</div><a href="#">Instagram</a><a href="#">TikTok</a></div></div><div class="copy">© 2026 THUGWANNABE. All rights reserved.</div></footer>
+
+<div class="mobileNav" id="mobileNav"><button class="close" onclick="closeMenu()">×</button><a href="#new" onclick="closeMenu()">New arrivals</a><a href="#shop" onclick="closeMenu()">Shop</a><a href="#collections" onclick="closeMenu()">Collections</a><a href="#journal" onclick="closeMenu()">Journal</a><a href="lookbook.html">Lookbook</a></div>
+
+<section class="product" id="product">
+<button class="back" onclick="home()">← Back to shop</button>
+<div class="productLayout"><div class="gallery"><img id="pimg1"><img id="pimg2"></div><div class="details"><div class="eyebrow">THUGWANNABE</div><h1 id="pname"></h1><div class="bigprice" id="pprice"></div><p class="desc" id="pdesc"></p><div class="eyebrow" style="margin-top:28px">Select size</div><div class="sizes" id="sizes"></div><button class="add" onclick="alert('Added to bag — demo only.')">Add to bag</button></div></div>
+</section>
+
+<script>
+let products=[];
+const fallbackProducts=[{name:"Heavyweight Tee",price:"$68",img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85",desc:"A substantial everyday tee with a relaxed silhouette and clean finish."},{name:"Studio Overshirt",price:"$148",img:"https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85",desc:"A versatile overshirt designed to layer through changing days."}];
+function mapProduct(x,i){const gallery=(x.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(v=>v.image_url).filter(Boolean);return {id:x.id,name:x.name,price:'$'+Number(x.price||0).toFixed(2),amount:Number(x.price||0),img:x.image_url||gallery[0]||fallbackProducts[i%fallbackProducts.length].img,desc:x.description||'',gallery};}
+function renderWorld(){grid.innerHTML=products.map(card).join('');selected.innerHTML=products.slice().reverse().map((p,i)=>card(p,products.length-1-i)).join('');}
+async function loadWorldProducts(){try{const {data,error}=await twSupabase.from('products').select('*,product_images(*)').eq('status','active').order('created_at',{ascending:false});if(error)throw error;if(data&&data.length)products=data.map(mapProduct);else products=fallbackProducts;renderWorld();}catch(e){console.warn('Products:',e.message);products=fallbackProducts;renderWorld();}}
+function card(p,i){return `<article class="card"><button style="width:100%;text-align:left" onclick="product(${i})"><div class="pic"><img src="${p.img}" alt="${p.name}"><span class="quick">View product</span></div><div class="info"><div class="name">${p.name}</div><div class="price">${p.price}</div></div></button></article>`}
+function product(i){let p=products[i];homePage.style.display="none";footer.style.display="none";document.querySelector(".product").style.display="block";header.style.color="#111";pimg1.src=p.img;pimg2.src=(p.gallery&&p.gallery[1])||p.img;pname.textContent=p.name;pprice.textContent=p.price;pdesc.textContent=p.desc;sizes.innerHTML=(p.sizes||["XS","S","M","L","XL"]).map((s,n)=>`<button class="size ${n==2?"active":""}" onclick="size(this)">${s}</button>`).join("");scrollTo(0,0)}
+function size(x){document.querySelectorAll(".size").forEach(b=>b.classList.remove("active"));x.classList.add("active")}
+function home(){document.querySelector(".product").style.display="none";homePage.style.display="block";footer.style.display="block";header.style.color="#fff";scrollTo(0,0)}
+function openMenu(){mobileNav.style.display="block"}function closeMenu(){mobileNav.style.display="none"}
+loadWorldProducts();
+</script>
+<div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
+<div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
+<script>
+(function(){
+ const bar=document.querySelector('.tw-progress i'), top=document.getElementById('twTop'), toast=document.getElementById('twToast');
+ function progress(){let h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?(scrollY/h*100):0)+'%';top.classList.toggle('show',scrollY>500)}
+ addEventListener('scroll',progress,{passive:true});progress();
+ top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+ document.querySelectorAll('a,button,input,select').forEach(x=>x.classList.add('tw-focus'));
+ const els=document.querySelectorAll('section,.section,.product,.card,.editorial,.journal,.news,.block');
+ if('IntersectionObserver' in window){let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('tw-in')}),{threshold:.08});els.forEach(e=>{e.classList.add('tw-reveal');io.observe(e)})}
+ window.twToast=function(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>toast.classList.remove('show'),2200)}
+ document.addEventListener('click',e=>{let a=e.target.closest('[data-toast]');if(a){e.preventDefault();twToast(a.dataset.toast)}});
+})();
+</script>
+<div style="padding:28px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="experience.html">EXPERIENCE</a><a href="launch.html">NEW ARRIVALS</a><a href="archive.html">ARCHIVE</a></div>
+<script id="tw-backend-bridge">
+window.TWBackend={
+  async products(collection){
+    let q=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});
+    if(collection) q=q.eq('type',collection==='archive'?'archive':'drop');
+    const {data,error}=await q; if(error) throw error; return data||[];
+  },
+  async cart(){
+    const {data:{user}}=await twSupabase.auth.getUser(); if(!user) return null;
+    const {data:cart,error}=await twSupabase.from('carts').select('id,cart_items(*,products(*),product_variants(*))').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; return cart;
+  },
+  async addToCart(productId,variantId,quantity=1){
+    const {data,error}=await twSupabase.rpc('add_to_cart',{p_product_id:productId,p_variant_id:variantId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async updateCartItem(itemId,quantity){
+    const {data,error}=await twSupabase.rpc('update_cart_item_quantity',{p_item_id:itemId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async removeCartItem(itemId){
+    const {data,error}=await twSupabase.rpc('remove_cart_item',{p_item_id:itemId});
+    if(error) throw error; return data;
+  },
+  async placeOrder(shipping,billing=null,paymentMethod='demo',notes=null,promoCode=null){
+    const {data,error}=await twSupabase.rpc('place_order',{p_shipping_address:shipping,p_billing_address:billing,p_payment_method:paymentMethod,p_notes:notes,p_promo_code:promoCode});
+    if(error) throw error; return data;
+  }
+};
+</script>
+
+<script src="site-images.js"></script></body>
+</html>

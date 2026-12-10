@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111"><title>THUGWANNABE — Choose Collection</title><style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;background:#111;color:#fff}body{overflow:hidden;font-family:Helvetica,Arial,sans-serif}.genderGate{position:relative;width:100%;height:100svh;min-height:560px;background:#111;color:#fff;display:flex;overflow:hidden}.genderPanel{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;border:0;color:#fff;background:#111;transition:flex .85s cubic-bezier(.77,0,.18,1)}.genderPanel::before{content:"";position:absolute;inset:0;background:var(--bg) center/cover no-repeat;transform:scale(1.02);filter:brightness(.58) grayscale(.08);transition:transform 1.2s cubic-bezier(.22,1,.36,1),filter .8s ease}.genderPanel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.48));transition:background .7s ease}.genderPanel+.genderPanel{border-left:1px solid rgba(255,255,255,.3)}.genderPanel:hover,.genderPanel:focus-visible{flex:1.22}.genderGate:has(.genderPanel:hover) .genderPanel:not(:hover){flex:.78}.genderPanel:hover::before,.genderPanel:focus-visible::before{transform:scale(1.09);filter:brightness(.78) grayscale(0)}.genderPanel:hover::after,.genderPanel:focus-visible::after{background:linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.3))}.genderContent{position:relative;z-index:2;text-align:center;transform:translateY(8px);transition:transform .7s cubic-bezier(.22,1,.36,1)}.genderContent .mini{display:block;font-size:9px;letter-spacing:.34em;margin-bottom:18px;opacity:.7}.genderContent h2{font:500 clamp(46px,7vw,92px)/.9 Georgia,serif;letter-spacing:.02em;margin:0}.genderContent span:last-child{display:block;margin-top:20px;font-size:9px;letter-spacing:.28em;opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .55s ease}.genderPanel:hover .genderContent,.genderPanel:focus-visible .genderContent{transform:translateY(0)}.genderPanel:hover .genderContent span:last-child,.genderPanel:focus-visible .genderContent span:last-child{opacity:1;transform:translateY(0)}.gateBrand{position:absolute;z-index:4;top:6vh;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.28em;white-space:nowrap}.gateRule{position:absolute;z-index:4;bottom:5vh;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:.22em;text-transform:uppercase;opacity:.58;white-space:nowrap}.genderPanel.selected{flex:1!important}.genderGate.leaving .genderPanel:not(.selected){flex:0}.genderGate.leaving .genderPanel.selected::before{transform:scale(1.13)}.genderGate.leaving{animation:gateOut .72s cubic-bezier(.77,0,.18,1) forwards}@keyframes gateOut{to{opacity:0;visibility:hidden}}@media(max-width:800px){.genderGate{flex-direction:column}.genderPanel{flex:1!important}.genderPanel+.genderPanel{border-left:0;border-top:1px solid rgba(255,255,255,.3)}.genderGate:has(.genderPanel:hover) .genderPanel:not(:hover){flex:.78!important}.genderPanel:hover,.genderPanel:focus-visible{flex:1.22!important}.gateBrand{top:3.5vh;font-size:9px}.gateRule{bottom:3vh;font-size:7px}.genderContent h2{font-size:clamp(38px,13vw,64px)}.genderContent .mini{margin-bottom:9px}.genderContent span:last-child{margin-top:10px}}@media(prefers-reduced-motion:reduce){.genderPanel,.genderPanel::before,.genderPanel::after,.genderContent,.genderContent span:last-child,.genderGate{transition:none!important}.genderGate.leaving{animation:none;opacity:0;visibility:hidden}}</style>
+<style id="tw-premium-ux">
+.tw-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:transparent;z-index:99999}.tw-progress i{display:block;height:100%;width:0;background:#111}
+.tw-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:13px 18px;font:10px Arial;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:9999}.tw-toast.show{opacity:1;transform:translate(-50%,0)}
+.tw-backtop{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border:1px solid #111;background:#f5f3ef;color:#111;border-radius:50%;font:12px Arial;z-index:999;opacity:0;pointer-events:none;transition:.3s}.tw-backtop.show{opacity:1;pointer-events:auto}
+.tw-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.tw-reveal.tw-in{opacity:1;transform:none}
+.tw-focus:focus-visible{outline:2px solid #111;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.tw-reveal{opacity:1;transform:none;transition:none}.tw-toast{transition:none}}
+</style>
+
+<!-- THUGWANNABE SUPABASE BACKEND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.TW_SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
+</script>
+
+</head><body><main class="genderGate" id="genderGate" aria-label="Choose a collection"><div class="gateBrand">THUGWANNABE</div><button class="genderPanel" type="button" data-gender="women" data-target="women.html" style='--bg:var(--twimg-site_image_34, url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=88"))' aria-label="Enter Women collection"><div class="genderContent"><span class="mini">COLLECTION 01</span><h2>WOMEN</h2><span>ENTER COLLECTION&nbsp;&nbsp;→</span></div></button><button class="genderPanel" type="button" data-gender="men" data-target="men.html" style='--bg:var(--twimg-site_image_35, url("https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1600&q=88"))' aria-label="Enter Men collection"><div class="genderContent"><span class="mini">COLLECTION 02</span><h2>MEN</h2><span>ENTER COLLECTION&nbsp;&nbsp;→</span></div></button><div class="gateRule">Choose your collection</div></main><script>document.querySelectorAll('.genderPanel').forEach(panel=>panel.addEventListener('click',()=>{const gender=panel.dataset.gender;document.querySelectorAll('.genderPanel').forEach(p=>p.classList.remove('selected'));panel.classList.add('selected');try{sessionStorage.setItem('tw-gender',gender)}catch(e){}document.getElementById('genderGate').classList.add('leaving');setTimeout(()=>location.href=panel.dataset.target,720)}));</script>
+<div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
+<script>
+(function(){
+ const bar=document.querySelector('.tw-progress i'), top=document.getElementById('twTop'), toast=document.getElementById('twToast');
+ function progress(){let h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?(scrollY/h*100):0)+'%';top.classList.toggle('show',scrollY>500)}
+ addEventListener('scroll',progress,{passive:true});progress();
+ top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+ document.querySelectorAll('a,button,input,select').forEach(x=>x.classList.add('tw-focus'));
+ const els=document.querySelectorAll('section,.section,.product,.card,.editorial,.journal,.news,.block');
+ if('IntersectionObserver' in window){let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('tw-in')}),{threshold:.08});els.forEach(e=>{e.classList.add('tw-reveal');io.observe(e)})}
+ window.twToast=function(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>toast.classList.remove('show'),2200)}
+ document.addEventListener('click',e=>{let a=e.target.closest('[data-toast]');if(a){e.preventDefault();twToast(a.dataset.toast)}});
+})();
+</script>
+
+<script id="tw-backend-bridge">
+window.TWBackend={
+  async products(collection){
+    let q=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});
+    if(collection) q=q.eq('type',collection==='archive'?'archive':'drop');
+    const {data,error}=await q; if(error) throw error; return data||[];
+  },
+  async cart(){
+    const {data:{user}}=await twSupabase.auth.getUser(); if(!user) return null;
+    const {data:cart,error}=await twSupabase.from('carts').select('id,cart_items(*,products(*),product_variants(*))').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; return cart;
+  },
+  async addToCart(productId,variantId,quantity=1){
+    const {data,error}=await twSupabase.rpc('add_to_cart',{p_product_id:productId,p_variant_id:variantId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async updateCartItem(itemId,quantity){
+    const {data,error}=await twSupabase.rpc('update_cart_item_quantity',{p_item_id:itemId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async removeCartItem(itemId){
+    const {data,error}=await twSupabase.rpc('remove_cart_item',{p_item_id:itemId});
+    if(error) throw error; return data;
+  },
+  async placeOrder(shipping,billing=null,paymentMethod='demo',notes=null,promoCode=null){
+    const {data,error}=await twSupabase.rpc('place_order',{p_shipping_address:shipping,p_billing_address:billing,p_payment_method:paymentMethod,p_notes:notes,p_promo_code:promoCode});
+    if(error) throw error; return data;
+  }
+};
+</script>
+
+<script src="site-images.js"></script></body></html>

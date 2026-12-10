@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THUGWANNABE — Contact</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ef;color:#111;font-family:Arial,sans-serif}.wrap{max-width:1100px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;padding:10px 0 70px}.logo{font-weight:700;letter-spacing:-.05em}.back{text-decoration:none;color:inherit;font-size:11px;text-transform:uppercase;letter-spacing:.12em}.grid{display:grid;grid-template-columns:1fr 1fr;gap:70px}.eyebrow{font-size:10px;letter-spacing:.16em}.title{font-family:Georgia,serif;font-size:clamp(56px,8vw,100px);line-height:.82;letter-spacing:-.06em;margin:18px 0 30px}.copy{color:#666;max-width:430px;line-height:1.6;font-size:14px}.card{background:#fff;padding:30px}.field{margin-bottom:18px}.field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}.field input,.field select,.field textarea{width:100%;border:1px solid #d9d6d0;padding:14px;background:#fff;font:inherit}.field textarea{min-height:130px;resize:vertical}.btn{border:0;background:#111;color:#fff;padding:15px 22px;text-transform:uppercase;letter-spacing:.12em;font-size:10px;cursor:pointer}.status{display:none;margin-top:18px;padding:14px;background:#eee9e2;font-size:12px}.links{margin-top:55px;border-top:1px solid #d9d6d0;padding-top:25px;display:grid;gap:12px}.links a{color:inherit;text-decoration:none;font-size:12px}@media(max-width:700px){.top{padding-bottom:45px}.grid{grid-template-columns:1fr;gap:35px}.card{padding:22px}.title{font-size:62px}}
+</style>
+<style id="tw-premium-ux">
+.tw-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:transparent;z-index:99999}.tw-progress i{display:block;height:100%;width:0;background:#111}
+.tw-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:13px 18px;font:10px Arial;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:9999}.tw-toast.show{opacity:1;transform:translate(-50%,0)}
+.tw-backtop{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border:1px solid #111;background:#f5f3ef;color:#111;border-radius:50%;font:12px Arial;z-index:999;opacity:0;pointer-events:none;transition:.3s}.tw-backtop.show{opacity:1;pointer-events:auto}
+.tw-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.tw-reveal.tw-in{opacity:1;transform:none}
+.tw-focus:focus-visible{outline:2px solid #111;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.tw-reveal{opacity:1;transform:none;transition:none}.tw-toast{transition:none}}
+</style>
+
+<!-- THUGWANNABE SUPABASE BACKEND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.TW_SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
+</script>
+
+</head><body><main class="wrap"><header class="top"><div class="logo">THUGWANNABE</div><a class="back" href="world.html">Back to store</a></header><section class="grid"><div><span class="eyebrow">CUSTOMER CARE</span><h1 class="title">How can<br>we help?</h1><p class="copy">Questions about an order, sizing, delivery, returns, or a product? Send us a message and your request will be saved locally for this demo storefront.</p><div class="links"><a href="track.html">Track an order →</a><a href="bag.html">View your bag →</a><a href="product.html">Shop products →</a></div></div><div class="card"><form id="supportForm"><div class="field"><label>Name</label><input id="name" required></div><div class="field"><label>Email</label><input id="email" type="email" required></div><div class="field"><label>Order number (optional)</label><input id="order"></div><div class="field"><label>Topic</label><select id="topic"><option>Order status</option><option>Shipping</option><option>Returns</option><option>Sizing</option><option>Product question</option><option>Other</option></select></div><div class="field"><label>Message</label><textarea id="message" required></textarea></div><button class="btn">Send message</button><div id="status" class="status"></div></form></div></section></main><script>
+const form=document.getElementById('supportForm'),status=document.getElementById('status');form.addEventListener('submit',e=>{e.preventDefault();const ticket='TW-'+Date.now().toString().slice(-8);const item={ticket,name:name.value,email:email.value,order:order.value,topic:topic.value,message:message.value,date:new Date().toISOString(),status:'Open'};const list=JSON.parse(localStorage.getItem('tw_support')||'[]');list.unshift(item);localStorage.setItem('tw_support',JSON.stringify(list.slice(0,50)));status.style.display='block';status.textContent='Message received. Reference: '+ticket+'. Customer Care will review your request.';form.reset()});
+</script>
+<div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
+<script>
+(function(){
+ const bar=document.querySelector('.tw-progress i'), top=document.getElementById('twTop'), toast=document.getElementById('twToast');
+ function progress(){let h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?(scrollY/h*100):0)+'%';top.classList.toggle('show',scrollY>500)}
+ addEventListener('scroll',progress,{passive:true});progress();
+ top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+ document.querySelectorAll('a,button,input,select').forEach(x=>x.classList.add('tw-focus'));
+ const els=document.querySelectorAll('section,.section,.product,.card,.editorial,.journal,.news,.block');
+ if('IntersectionObserver' in window){let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('tw-in')}),{threshold:.08});els.forEach(e=>{e.classList.add('tw-reveal');io.observe(e)})}
+ window.twToast=function(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>toast.classList.remove('show'),2200)}
+ document.addEventListener('click',e=>{let a=e.target.closest('[data-toast]');if(a){e.preventDefault();twToast(a.dataset.toast)}});
+})();
+</script>
+
+<script id="tw-backend-bridge">
+window.TWBackend={
+  async products(collection){
+    let q=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});
+    if(collection) q=q.eq('type',collection==='archive'?'archive':'drop');
+    const {data,error}=await q; if(error) throw error; return data||[];
+  },
+  async cart(){
+    const {data:{user}}=await twSupabase.auth.getUser(); if(!user) return null;
+    const {data:cart,error}=await twSupabase.from('carts').select('id,cart_items(*,products(*),product_variants(*))').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; return cart;
+  },
+  async addToCart(productId,variantId,quantity=1){
+    const {data,error}=await twSupabase.rpc('add_to_cart',{p_product_id:productId,p_variant_id:variantId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async updateCartItem(itemId,quantity){
+    const {data,error}=await twSupabase.rpc('update_cart_item_quantity',{p_item_id:itemId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async removeCartItem(itemId){
+    const {data,error}=await twSupabase.rpc('remove_cart_item',{p_item_id:itemId});
+    if(error) throw error; return data;
+  },
+  async placeOrder(shipping,billing=null,paymentMethod='demo',notes=null,promoCode=null){
+    const {data,error}=await twSupabase.rpc('place_order',{p_shipping_address:shipping,p_billing_address:billing,p_payment_method:paymentMethod,p_notes:notes,p_promo_code:promoCode});
+    if(error) throw error; return data;
+  }
+};
+</script>
+
+<script src="site-images.js"></script></body></html>

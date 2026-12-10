@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Past collections. — THUGWANNABE</title><style>body{margin:0;background:#111;color:#f5f3ef;font-family:Arial}main{min-height:100vh;padding:8vw 7vw;display:flex;flex-direction:column;justify-content:center}a{color:inherit;text-decoration:none}header{position:absolute;top:0;left:0;right:0;padding:25px 5vw;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em}span{font-size:9px;letter-spacing:.2em}h1{font:400 clamp(65px,12vw,170px)/.78 Georgia;margin:22px 0 35px;letter-spacing:-.07em;max-width:1000px}p{max-width:560px;color:#aaa;font-size:13px;line-height:1.8}.links{display:flex;gap:25px;margin-top:55px;font-size:10px;letter-spacing:.14em}.links a{border-bottom:1px solid #777;padding-bottom:8px}@media(max-width:600px){main{padding:90px 20px 50px}h1{font-size:68px}.links{flex-wrap:wrap}}</style>
+<!-- THUGWANNABE SUPABASE BACKEND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.TW_SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
+</script>
+
+</head><body><header><a href="world.html">THUGWANNABE</a><a href="world.html">BACK TO STORE</a></header><main><span>ARCHIVE</span><h1>Past collections.</h1><p>A visual record of selected THUGWANNABE campaigns and drops.</p><div class="links"><a href="men.html">SHOP MEN →</a><a href="women.html">SHOP WOMEN →</a><a href="lookbook.html">LOOKBOOK →</a><a href="journal.html">JOURNAL →</a></div></main>
+<script id="tw-backend-bridge">
+window.TWBackend={
+  async products(collection){
+    let q=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});
+    if(collection) q=q.eq('type',collection==='archive'?'archive':'drop');
+    const {data,error}=await q; if(error) throw error; return data||[];
+  },
+  async cart(){
+    const {data:{user}}=await twSupabase.auth.getUser(); if(!user) return null;
+    const {data:cart,error}=await twSupabase.from('carts').select('id,cart_items(*,products(*),product_variants(*))').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; return cart;
+  },
+  async addToCart(productId,variantId,quantity=1){
+    const {data,error}=await twSupabase.rpc('add_to_cart',{p_product_id:productId,p_variant_id:variantId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async updateCartItem(itemId,quantity){
+    const {data,error}=await twSupabase.rpc('update_cart_item_quantity',{p_item_id:itemId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async removeCartItem(itemId){
+    const {data,error}=await twSupabase.rpc('remove_cart_item',{p_item_id:itemId});
+    if(error) throw error; return data;
+  },
+  async placeOrder(shipping,billing=null,paymentMethod='demo',notes=null,promoCode=null){
+    const {data,error}=await twSupabase.rpc('place_order',{p_shipping_address:shipping,p_billing_address:billing,p_payment_method:paymentMethod,p_notes:notes,p_promo_code:promoCode});
+    if(error) throw error; return data;
+  }
+};
+</script>
+
+<script src="site-images.js"></script></body></html>

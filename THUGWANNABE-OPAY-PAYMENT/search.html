@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THUGWANNABE — Search</title><style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}.bar{height:90px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;padding:0 5vw}.logo{font-weight:800;letter-spacing:-.06em;font-size:24px}.back{color:#111;text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase}.wrap{padding:7vh 5vw}.eyebrow{font-size:11px;letter-spacing:.2em;margin-bottom:18px}.searchbox{display:flex;border-bottom:2px solid #111;align-items:center}.searchbox input{width:100%;border:0;outline:0;font-size:clamp(34px,7vw,76px);padding:8px 0 15px;letter-spacing:-.04em}.searchbox button{border:0;background:none;font-size:24px;cursor:pointer}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:28px 0}.chip{border:1px solid #ccc;background:#fff;padding:10px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;cursor:pointer}.chip.active{background:#111;color:#fff;border-color:#111}.controls select{padding:10px 28px 10px 12px;background:#fff;border:1px solid #ccc;font-size:11px;text-transform:uppercase}.meta{display:flex;justify-content:space-between;border-top:1px solid #ddd;padding:14px 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.card{text-decoration:none;color:inherit}.pic{aspect-ratio:3/4;background:#eee;overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.card:hover img{transform:scale(1.035)}.info{padding:11px 2px 24px;display:flex;justify-content:space-between;gap:10px;font-size:12px}.muted{opacity:.55}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.wrap{padding:5vh 5vw}.bar{height:70px}.info{display:block}.price{margin-top:4px}.controls{gap:6px}}</style>
+<style id="tw-mobile-polish">
+@media(max-width:760px){
+html{scroll-behavior:smooth} body{overflow-x:hidden}
+.announcement{font-size:9px!important;letter-spacing:.12em!important;padding:8px 12px!important;text-align:center}
+.header{padding:14px 16px!important;gap:10px!important}
+.logo{font-size:18px!important;letter-spacing:-.04em!important}
+.nav{display:none!important}.actions{gap:10px!important;font-size:10px!important}.actions a{padding:0!important}
+.hero{min-height:78svh!important;height:auto!important}
+.hero img,.heroMedia,.hero .media{min-height:78svh!important;height:78svh!important;object-fit:cover!important}
+.heroText{left:18px!important;right:18px!important;bottom:24px!important;text-align:left!important}
+.hero h1{font-size:clamp(48px,15vw,76px)!important;line-height:.82!important}
+.hero p{font-size:11px!important;max-width:260px!important}
+.section{padding:52px 16px!important}
+.head{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:14px!important;margin-bottom:22px!important}
+.head h2{font-size:34px!important}.head .meta{font-size:9px!important}
+.grid,.products,.productGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 10px!important}
+.pic,.productImage{aspect-ratio:3/4!important;min-height:0!important}
+.name{font-size:10px!important;line-height:1.25!important}.price{font-size:10px!important}
+.editorial{grid-template-columns:1fr!important}.editorialText{padding:30px 20px!important;min-height:300px!important}.editorialText h2{font-size:42px!important}
+.journal{grid-template-columns:1fr!important;gap:18px!important}
+.news{padding:50px 16px!important}.news h2{font-size:36px!important}
+footer{padding:38px 16px!important}
+.footerGrid{grid-template-columns:1fr 1fr!important;gap:28px 18px!important}
+.btn{min-height:46px!important;padding:13px 18px!important}
+}
+@media(max-width:420px){.grid,.products,.productGrid{gap:16px 8px!important}.footerGrid{grid-template-columns:1fr!important}.actions{gap:7px!important}}
+</style>
+<style>.twNotifLink{font-size:9px;letter-spacing:.12em;color:inherit;text-decoration:none;margin-left:10px}@media(max-width:760px){.twNotifLink{display:none}}</style>
+<style id="tw-premium-ux">
+.tw-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:transparent;z-index:99999}.tw-progress i{display:block;height:100%;width:0;background:#111}
+.tw-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:13px 18px;font:10px Arial;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:9999}.tw-toast.show{opacity:1;transform:translate(-50%,0)}
+.tw-backtop{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border:1px solid #111;background:#f5f3ef;color:#111;border-radius:50%;font:12px Arial;z-index:999;opacity:0;pointer-events:none;transition:.3s}.tw-backtop.show{opacity:1;pointer-events:auto}
+.tw-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.tw-reveal.tw-in{opacity:1;transform:none}
+.tw-focus:focus-visible{outline:2px solid #111;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.tw-reveal{opacity:1;transform:none;transition:none}.tw-toast{transition:none}}
+</style>
+
+<!-- THUGWANNABE SUPABASE BACKEND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.TW_SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
+</script>
+
+</head><body><header class="bar"><a class="back" href="javascript:history.back()">← Back</a><div class="logo">THUGWANNABE</div><a class="back" href="bag.html">Bag (<span id="bagCount">0</span>)</a><a href="track.html#notifications" class="twNotifLink" aria-label="Order notifications">NOTIFICATIONS</a></header><main class="wrap"><div class="eyebrow">SEARCH THE COLLECTION</div><div class="searchbox"><input id="q" autocomplete="off" placeholder="Search pieces…"><button id="clear">×</button></div><div class="controls"><button class="chip active" data-g="all">All</button><button class="chip" data-g="men">Men</button><button class="chip" data-g="women">Women</button><button class="chip" data-c="all">All categories</button><button class="chip" data-c="tops">Tops</button><button class="chip" data-c="outerwear">Outerwear</button><button class="chip" data-c="bottoms">Bottoms</button><select id="sort"><option value="featured">Featured</option><option value="low">Price low → high</option><option value="high">Price high → low</option><option value="az">Name A → Z</option></select></div><div class="meta"><span id="count"></span><span class="muted">Live results</span></div><div class="grid" id="results"></div></main><script>const data=[
+{name:'Tailored Utility Jacket',price:'$198',amount:198,gender:'men',category:'outerwear',img:'https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=900&q=85'},
+{name:'Heavyweight Tee',price:'$68',amount:68,gender:'men',category:'tops',img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85'},
+{name:'Straight Leg Trouser',price:'$128',amount:128,gender:'men',category:'bottoms',img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85'},
+{name:'Studio Overshirt',price:'$148',amount:148,gender:'men',category:'outerwear',img:'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85'},
+{name:'Silk Draped Top',price:'$138',amount:138,gender:'women',category:'tops',img:'https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=900&q=85'},
+{name:'Sculpted Knit',price:'$118',amount:118,gender:'women',category:'tops',img:'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=900&q=85'},
+{name:'Wide Leg Trouser',price:'$128',amount:128,gender:'women',category:'bottoms',img:'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85'},
+{name:'Longline Coat',price:'$248',amount:248,gender:'women',category:'outerwear',img:'https://images.unsplash.com/photo-1548624313-0396c75ce5b1?auto=format&fit=crop&w=900&q=85'}];let gender='all',cat='all',sort='featured';function render(){let q=document.getElementById('q').value.trim().toLowerCase();let list=data.filter(p=>(gender==='all'||p.gender===gender)&&(cat==='all'||p.category===cat)&&(!q||p.name.toLowerCase().includes(q)||p.category.includes(q)));if(sort==='low')list.sort((a,b)=>a.amount-b.amount);if(sort==='high')list.sort((a,b)=>b.amount-a.amount);if(sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));document.getElementById('count').textContent=list.length+' pieces';document.getElementById('results').innerHTML=list.map(p=>{const id=data.indexOf(p);return `<a class="card" href="product.html?collection=${p.gender}&id=${p.gender==='men'?id:id-4}"><div class="pic"><img src="${p.img}" alt="${p.name}"></div><div class="info"><span>${p.name}</span><span>${p.price}</span></div></a>`}).join('')||'<p class="muted">No pieces found.</p>'}document.getElementById('q').addEventListener('input',render);document.getElementById('clear').onclick=()=>{document.getElementById('q').value='';render()};document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-g]').forEach(x=>x.classList.remove('active'));b.classList.add('active');gender=b.dataset.g;render()});document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-c]').forEach(x=>x.classList.remove('active'));b.classList.add('active');cat=b.dataset.c;render()});document.getElementById('sort').onchange=e=>{sort=e.target.value;render()};try{let b=JSON.parse(localStorage.getItem('tw_bag')||'[]');document.getElementById('bagCount').textContent=b.reduce((n,x)=>n+x.qty,0)}catch(e){}render();</script><div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
+<div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
+<script>
+(function(){
+ const bar=document.querySelector('.tw-progress i'), top=document.getElementById('twTop'), toast=document.getElementById('twToast');
+ function progress(){let h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?(scrollY/h*100):0)+'%';top.classList.toggle('show',scrollY>500)}
+ addEventListener('scroll',progress,{passive:true});progress();
+ top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+ document.querySelectorAll('a,button,input,select').forEach(x=>x.classList.add('tw-focus'));
+ const els=document.querySelectorAll('section,.section,.product,.card,.editorial,.journal,.news,.block');
+ if('IntersectionObserver' in window){let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('tw-in')}),{threshold:.08});els.forEach(e=>{e.classList.add('tw-reveal');io.observe(e)})}
+ window.twToast=function(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>toast.classList.remove('show'),2200)}
+ document.addEventListener('click',e=>{let a=e.target.closest('[data-toast]');if(a){e.preventDefault();twToast(a.dataset.toast)}});
+})();
+</script>
+
+<script id="tw-backend-bridge">
+window.TWBackend={
+  async products(collection){
+    let q=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});
+    if(collection) q=q.eq('type',collection==='archive'?'archive':'drop');
+    const {data,error}=await q; if(error) throw error; return data||[];
+  },
+  async cart(){
+    const {data:{user}}=await twSupabase.auth.getUser(); if(!user) return null;
+    const {data:cart,error}=await twSupabase.from('carts').select('id,cart_items(*,products(*),product_variants(*))').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; return cart;
+  },
+  async addToCart(productId,variantId,quantity=1){
+    const {data,error}=await twSupabase.rpc('add_to_cart',{p_product_id:productId,p_variant_id:variantId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async updateCartItem(itemId,quantity){
+    const {data,error}=await twSupabase.rpc('update_cart_item_quantity',{p_item_id:itemId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async removeCartItem(itemId){
+    const {data,error}=await twSupabase.rpc('remove_cart_item',{p_item_id:itemId});
+    if(error) throw error; return data;
+  },
+  async placeOrder(shipping,billing=null,paymentMethod='demo',notes=null,promoCode=null){
+    const {data,error}=await twSupabase.rpc('place_order',{p_shipping_address:shipping,p_billing_address:billing,p_payment_method:paymentMethod,p_notes:notes,p_promo_code:promoCode});
+    if(error) throw error; return data;
+  }
+};
+</script>
+
+<script src="site-images.js"></script></body></html>

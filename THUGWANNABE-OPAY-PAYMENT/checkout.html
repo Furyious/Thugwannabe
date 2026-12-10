@@ -1,0 +1,145 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout — THUGWANNABE</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5f1;color:#111;font-family:Arial,sans-serif}a{color:inherit;text-decoration:none}.top{padding:18px 5vw;border-bottom:1px solid #ddd;text-align:center;font-weight:700;letter-spacing:.08em}.wrap{max-width:1100px;margin:auto;padding:50px 5vw}.grid{display:grid;grid-template-columns:1.35fr .8fr;gap:55px}h1{font-size:42px;margin:0 0 30px}.field{margin:0 0 18px}.field label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}.field input,.field select{width:100%;padding:14px;border:1px solid #bbb;background:#fff;font:inherit}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.summary{background:#fff;padding:25px;position:sticky;top:20px;height:max-content}.summary h2{font-size:18px;margin-top:0}.item{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #eee;font-size:13px}.tot{display:flex;justify-content:space-between;padding:10px 0}.grand{font-weight:700;font-size:18px;border-top:1px solid #111;margin-top:8px;padding-top:15px}.btn{width:100%;padding:16px;background:#111;color:#fff;border:0;cursor:pointer;letter-spacing:.12em;text-transform:uppercase;margin-top:15px}.note{font-size:11px;color:#666;line-height:1.5}.success{display:none;text-align:center;padding:80px 20px}.success h1{font-size:48px}.ref{font-weight:700;font-size:20px;letter-spacing:.1em}.error{color:#a00;font-size:12px;margin-top:8px;display:none}@media(max-width:760px){.wrap{padding:30px 16px}.grid{grid-template-columns:1fr;gap:30px}h1{font-size:34px}.summary{position:static}.row{grid-template-columns:1fr}.top{padding:15px}}
+
+.account-card,.payment-card{background:#fff;border:1px solid #ddd;padding:18px 20px;margin:0 0 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}.account-card strong{display:block;font-size:15px;margin-top:5px}.account-email{display:block;font-size:12px;color:#666;margin-top:4px}.account-card a{font-size:10px;letter-spacing:.12em;text-decoration:underline}.eyebrow,.secure{font-size:9px;letter-spacing:.14em;color:#777}.payment-card{display:block;margin-bottom:18px}.payment-head{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:700}.save-row{display:flex;align-items:center;gap:9px;margin:2px 0 28px;font-size:12px}.save-row input{width:15px;height:15px}.save-row label{margin:0;text-transform:none;letter-spacing:0}.legal{font-size:10px;color:#777;text-align:center;line-height:1.6}.legal a{text-decoration:underline}@media(max-width:760px){.account-card{align-items:flex-start;flex-direction:column}.account-card a{margin-top:2px}}
+</style>
+<style id="tw-premium-ux">
+.tw-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:transparent;z-index:99999}.tw-progress i{display:block;height:100%;width:0;background:#111}
+.tw-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:13px 18px;font:10px Arial;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:9999}.tw-toast.show{opacity:1;transform:translate(-50%,0)}
+.tw-backtop{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border:1px solid #111;background:#f5f3ef;color:#111;border-radius:50%;font:12px Arial;z-index:999;opacity:0;pointer-events:none;transition:.3s}.tw-backtop.show{opacity:1;pointer-events:auto}
+.tw-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.tw-reveal.tw-in{opacity:1;transform:none}
+.tw-focus:focus-visible{outline:2px solid #111;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.tw-reveal{opacity:1;transform:none;transition:none}.tw-toast{transition:none}}
+</style>
+
+<!-- THUGWANNABE SUPABASE BACKEND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.TW_SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
+</script>
+
+</head><body><div class="top"><a href="world.html">THUGWANNABE</a></div><main class="wrap"><div id="checkout"><div class="grid"><section><h1>Checkout</h1><form id="form"><div class="account-card"><div><span class="eyebrow">SIGNED IN</span><strong id="accountName">Your account</strong><span id="accountEmail" class="account-email"></span></div><a href="account.html">EDIT ACCOUNT</a></div><h2>Delivery</h2><p class="note">Your account details are used automatically. Only your delivery address needs to be confirmed.</p><div class="field"><label>Delivery address</label><input id="address" required autocomplete="street-address" placeholder="Street address"></div><div class="row"><div class="field"><label>City</label><input id="city" required autocomplete="address-level2" placeholder="City"></div><div class="field"><label>Postal code</label><input id="postal" autocomplete="postal-code" placeholder="Optional"></div></div><div class="field"><label>Country</label><select id="country"><option>Nigeria</option><option>Ghana</option><option>United Kingdom</option><option>United States</option><option>Canada</option></select></div><div class="save-row"><input id="saveAddress" type="checkbox" checked><label for="saveAddress">Save this address to my account</label></div><h2>Payment</h2><div class="payment-card"><div class="payment-head"><span>OPay</span><span class="secure">SECURE CHECKOUT</span></div><p class="note">You will be redirected to OPay's secure hosted checkout to complete payment.</p><label style="display:flex;gap:10px;align-items:center;font-size:12px"><input id="opayAgree" type="checkbox" required> Pay securely with OPay</label></div><div class="error" id="err"></div><button class="btn">Place order</button><p class="legal">By placing your order, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p></form></section><aside class="summary"><h2>Order summary</h2><div id="items"></div><div class="tot"><span>Subtotal</span><span id="sub"></span></div><div class="tot"><span>Discount</span><span id="discount"></span></div><div class="tot"><span>Shipping</span><span id="ship"></span></div><div class="tot grand"><span>Total</span><span id="total"></span></div></aside></div></div><div class="success" id="success"><h1>Order confirmed.</h1><p>Thank you for shopping THUGWANNABE.</p><p>Your reference is</p><div class="ref" id="ref"></div><p class="note">Your demo order has been saved to this browser.</p><a class="btn" style="display:block" href="track.html">Track this order</a><a class="btn" style="display:block;background:#fff;color:#111;border:1px solid #111" href="world.html">Continue shopping</a></div></main><script>
+const bag=JSON.parse(localStorage.getItem('tw_bag')||'[]');const promo=JSON.parse(localStorage.getItem('tw_promo')||'null');const money=n=>'₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});let subtotal=0;const items=document.getElementById('items');if(!bag.length){location.href='bag.html'}bag.forEach(x=>{const qty=x.qty||1, price=Number(x.price)||0;subtotal+=price*qty;const d=document.createElement('div');d.className='item';d.innerHTML='<span>'+x.name+' × '+qty+(x.size?' · '+x.size:'')+'</span><span>'+money(price*qty)+'</span>';items.appendChild(d)});let rate=0;if(promo?.code==='WELCOME10'||promo?.code==='THUG10')rate=.10;if(promo?.code==='THUG15')rate=.15;const discount=subtotal*rate;const shipBase=subtotal-discount>=150000?0:2500;document.getElementById('sub').textContent=money(subtotal);document.getElementById('discount').textContent=discount?'-'+money(discount):money(0);document.getElementById('ship').textContent=shipBase?money(shipBase):'FREE';document.getElementById('total').textContent=money(subtotal-discount+shipBase);
+
+async function loadCheckoutAccount(){
+ const {data:{user},error}=await twSupabase.auth.getUser();
+ if(error||!user){location.href='account.html?return=checkout.html';return null;}
+ const fullName=user.user_metadata?.full_name||user.user_metadata?.name||'';
+ document.getElementById('accountName').textContent=fullName||'THUGWANNABE member';
+ document.getElementById('accountEmail').textContent=user.email||'';
+ const {data:profile}=await twSupabase.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+ if(profile?.full_name) document.getElementById('accountName').textContent=profile.full_name;
+ const {data:addresses}=await twSupabase.from('addresses').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1);
+ const a=addresses?.[0];
+ if(a){
+   document.getElementById('address').value=a.address_line1||a.address||'';
+   document.getElementById('city').value=a.city||'';
+   document.getElementById('postal').value=a.postal_code||'';
+   if(a.country) document.getElementById('country').value=a.country;
+ }
+ return user;
+}
+const checkoutUser=loadCheckoutAccount();
+async function syncBagToServer(){
+  const {data:{user}}=await twSupabase.auth.getUser();
+  if(!user) throw new Error('Please sign in before checkout.');
+  const {data:cart}=await twSupabase.from('carts').select('id,cart_items(id)').eq('user_id',user.id).maybeSingle();
+  if(cart?.cart_items?.length){
+    for(const item of cart.cart_items){
+      const {error}=await twSupabase.rpc('remove_cart_item',{p_item_id:item.id});
+      if(error) throw error;
+    }
+  }
+  for(const x of bag){
+    const {data:product,error:pe}=await twSupabase.from('products').select('id').eq('name',x.name).eq('status','active').maybeSingle();
+    if(pe) throw pe;
+    if(!product) throw new Error('Product unavailable: '+x.name);
+    const {data:variant,error:ve}=await twSupabase.from('product_variants').select('id').eq('product_id',product.id).eq('size',x.size).maybeSingle();
+    if(ve) throw ve;
+    if(!variant) throw new Error('Size unavailable: '+x.size+' — '+x.name);
+    const {error}=await twSupabase.rpc('add_to_cart',{p_product_id:product.id,p_variant_id:variant.id,p_quantity:x.qty||1});
+    if(error) throw error;
+  }
+}
+
+document.getElementById('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const err=document.getElementById('err'); err.style.display='none';
+ const button=e.currentTarget.querySelector('button'); button.disabled=true; button.textContent='REDIRECTING TO OPAY…';
+ try{
+  await syncBagToServer();
+  const user=await checkoutUser; if(!user) throw new Error('Please sign in before checkout.');
+  const shipping={name:user.user_metadata?.full_name||user.user_metadata?.name||document.getElementById('accountName').textContent,email:user.email,address:document.getElementById('address').value.trim(),city:document.getElementById('city').value.trim(),postal_code:document.getElementById('postal').value.trim(),country:document.getElementById('country').value};
+  if(document.getElementById('saveAddress').checked){
+    const {error:ae}=await twSupabase.from('addresses').insert({user_id:user.id,label:'Checkout',full_name:shipping.name,address_line1:shipping.address,city:shipping.city,postal_code:shipping.postal_code,country:shipping.country});
+    if(ae && ae.code!=='23505') console.warn('Address save skipped:',ae);
+  }
+  const result=await window.TWBackend.placeOrder(shipping,shipping,'opay','OPay checkout',promo?.code||null);
+  const payment=await window.TWBackend.createOpayPayment({orderId:result.id,orderNumber:result.order_number,email:shipping.email,name:shipping.name,total:Number(result.total||0),items:bag.map(x=>({name:x.name,quantity:x.qty||1,price:Number(x.price||0),productId:x.id||x.product_id||''}))});
+  if(payment?.cashierUrl){ window.location.href=payment.cashierUrl; return; }
+  throw new Error('OPay checkout URL was not returned.');
+  const ref=result?.order_number||result?.id||'THUGWANNABE';
+  const orders=JSON.parse(localStorage.getItem('tw_orders')||'[]');
+  orders.unshift({reference:ref,date:new Date().toISOString(),items:bag,subtotal:Number(result.subtotal||subtotal),discount:Number(result.discount||discount),shipping:Number(result.shipping||shipBase),total:Number(result.total||subtotal-discount+shipBase),customer:shipping,statusIndex:0,statusNote:'Your order has been received and is awaiting payment confirmation.'});
+  localStorage.setItem('tw_orders',JSON.stringify(orders));
+  localStorage.removeItem('tw_bag'); localStorage.removeItem('tw_promo');
+  document.getElementById('checkout').style.display='none'; document.getElementById('success').style.display='block'; document.getElementById('ref').textContent=ref;
+ }catch(ex){
+  console.error(ex); err.textContent=ex?.message||'Checkout could not be completed. Please try again.'; err.style.display='block';
+  button.disabled=false; button.textContent='PLACE ORDER';
+ }
+});
+</script><script>document.addEventListener('DOMContentLoaded',()=>{try{const orders=JSON.parse(localStorage.getItem('twOrders')||'[]');const last=orders[orders.length-1];if(last&&window.twAddNotification){twAddNotification('Order update','Your THUGWANNABE order '+(last.id||'')+' is being tracked.')}}catch(e){}});</script><div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
+<div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
+<script>
+(function(){
+ const bar=document.querySelector('.tw-progress i'), top=document.getElementById('twTop'), toast=document.getElementById('twToast');
+ function progress(){let h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?(scrollY/h*100):0)+'%';top.classList.toggle('show',scrollY>500)}
+ addEventListener('scroll',progress,{passive:true});progress();
+ top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+ document.querySelectorAll('a,button,input,select').forEach(x=>x.classList.add('tw-focus'));
+ const els=document.querySelectorAll('section,.section,.product,.card,.editorial,.journal,.news,.block');
+ if('IntersectionObserver' in window){let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('tw-in')}),{threshold:.08});els.forEach(e=>{e.classList.add('tw-reveal');io.observe(e)})}
+ window.twToast=function(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>toast.classList.remove('show'),2200)}
+ document.addEventListener('click',e=>{let a=e.target.closest('[data-toast]');if(a){e.preventDefault();twToast(a.dataset.toast)}});
+})();
+</script>
+
+<script id="tw-backend-bridge">
+window.TWBackend={
+  async products(collection){
+    let q=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});
+    if(collection) q=q.eq('type',collection==='archive'?'archive':'drop');
+    const {data,error}=await q; if(error) throw error; return data||[];
+  },
+  async cart(){
+    const {data:{user}}=await twSupabase.auth.getUser(); if(!user) return null;
+    const {data:cart,error}=await twSupabase.from('carts').select('id,cart_items(*,products(*),product_variants(*))').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; return cart;
+  },
+  async addToCart(productId,variantId,quantity=1){
+    const {data,error}=await twSupabase.rpc('add_to_cart',{p_product_id:productId,p_variant_id:variantId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async updateCartItem(itemId,quantity){
+    const {data,error}=await twSupabase.rpc('update_cart_item_quantity',{p_item_id:itemId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async removeCartItem(itemId){
+    const {data,error}=await twSupabase.rpc('remove_cart_item',{p_item_id:itemId});
+    if(error) throw error; return data;
+  },
+  async placeOrder(shipping,billing=null,paymentMethod='demo',notes=null,promoCode=null){
+    const {data,error}=await twSupabase.rpc('place_order',{p_shipping_address:shipping,p_billing_address:billing,p_payment_method:paymentMethod,p_notes:notes,p_promo_code:promoCode});
+    if(error) throw error; return data;
+  },
+  async createOpayPayment(payload){
+    const {data,error}=await twSupabase.functions.invoke('create-opay-payment',{body:payload});
+    if(error) throw error; return data;
+  }
+};
+</script>
+
+<script src="site-images.js"></script></body></html>

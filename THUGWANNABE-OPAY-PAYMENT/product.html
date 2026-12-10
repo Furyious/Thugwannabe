@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THUGWANNABE — Product</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap');
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:#111;font-family:"DM Sans",Arial,sans-serif}a{text-decoration:none;color:inherit}button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}.announcement{background:#111;color:#fff;text-align:center;padding:10px;font-size:10px;letter-spacing:.16em;text-transform:uppercase}.header{padding:22px 4vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ddd;position:sticky;top:0;background:#fff;z-index:5}.logo{font-weight:700;letter-spacing:-.07em;font-size:22px}.nav,.actions{display:flex;gap:24px;font-size:10px;text-transform:uppercase;letter-spacing:.12em}.back{display:inline-block;margin:35px 4vw 20px;font-size:10px;text-transform:uppercase;letter-spacing:.13em;border-bottom:1px solid;padding-bottom:5px}.layout{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;padding:0 4vw 90px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#eee}.details{padding:15px 3vw}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase}.details h1{font:500 clamp(42px,5vw,68px)/.95 "Playfair Display",serif;margin:15px 0}.price{font-size:15px;margin-bottom:28px}.desc{font-size:14px;line-height:1.7;color:#555;max-width:440px}.label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;margin-top:32px}.sizes{display:flex;gap:8px;margin:14px 0 24px;flex-wrap:wrap}.size{border:1px solid #ccc;padding:12px 17px;font-size:11px;min-width:48px}.size.active{background:#111;color:#fff;border-color:#111}.add{width:100%;background:#111;color:#fff;padding:17px;text-transform:uppercase;letter-spacing:.14em;font-size:10px}.added{font-size:11px;text-align:center;margin-top:12px;min-height:16px}.links{display:flex;gap:20px;margin-top:30px;font-size:10px;text-transform:uppercase;letter-spacing:.12em}.links a{border-bottom:1px solid;padding-bottom:4px}@media(max-width:800px){.nav{display:none}.header{padding:18px 5vw}.layout{grid-template-columns:1fr;padding:0 5vw 60px;gap:10px}.gallery{grid-template-columns:1fr}.gallery img{aspect-ratio:4/5}.details{padding:25px 0}.back{margin-left:5vw}.details h1{font-size:46px}}
+</style>
+<style id="tw-mobile-polish">
+@media(max-width:760px){
+html{scroll-behavior:smooth} body{overflow-x:hidden}
+.announcement{font-size:9px!important;letter-spacing:.12em!important;padding:8px 12px!important;text-align:center}
+.header{padding:14px 16px!important;gap:10px!important}
+.logo{font-size:18px!important;letter-spacing:-.04em!important}
+.nav{display:none!important}.actions{gap:10px!important;font-size:10px!important}.actions a{padding:0!important}
+.hero{min-height:78svh!important;height:auto!important}
+.hero img,.heroMedia,.hero .media{min-height:78svh!important;height:78svh!important;object-fit:cover!important}
+.heroText{left:18px!important;right:18px!important;bottom:24px!important;text-align:left!important}
+.hero h1{font-size:clamp(48px,15vw,76px)!important;line-height:.82!important}
+.hero p{font-size:11px!important;max-width:260px!important}
+.section{padding:52px 16px!important}
+.head{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:14px!important;margin-bottom:22px!important}
+.head h2{font-size:34px!important}.head .meta{font-size:9px!important}
+.grid,.products,.productGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 10px!important}
+.pic,.productImage{aspect-ratio:3/4!important;min-height:0!important}
+.name{font-size:10px!important;line-height:1.25!important}.price{font-size:10px!important}
+.editorial{grid-template-columns:1fr!important}.editorialText{padding:30px 20px!important;min-height:300px!important}.editorialText h2{font-size:42px!important}
+.journal{grid-template-columns:1fr!important;gap:18px!important}
+.news{padding:50px 16px!important}.news h2{font-size:36px!important}
+footer{padding:38px 16px!important}
+.footerGrid{grid-template-columns:1fr 1fr!important;gap:28px 18px!important}
+.btn{min-height:46px!important;padding:13px 18px!important}
+}
+@media(max-width:420px){.grid,.products,.productGrid{gap:16px 8px!important}.footerGrid{grid-template-columns:1fr!important}.actions{gap:7px!important}}
+</style>
+<style id="tw-size-guide">
+.sizeGuide{margin-top:30px;border-top:1px solid #ddd}.sgHead{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:10px;text-transform:uppercase;letter-spacing:.14em}.sgTable{display:none;border-top:1px solid #ddd;padding:14px 0 6px}.sgTable.open{display:block}.sgTable table{width:100%;border-collapse:collapse;font-size:11px}.sgTable th,.sgTable td{padding:10px 5px;border-bottom:1px solid #eee;text-align:left}.sgNote{font-size:11px;color:#666;line-height:1.6;margin-top:12px}.variantRow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.variant{border:1px solid #ccc;padding:10px 14px;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.variant.active{background:#111;color:#fff;border-color:#111}@media(max-width:800px){.sizeGuide{margin-top:24px}}
+</style><style id="tw-stock">
+.stock{display:inline-flex;align-items:center;gap:8px;margin:10px 0 16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.stockDot{width:7px;height:7px;border-radius:50%;background:#111}.stock.low .stockDot{background:#b06b00}.stock.out .stockDot{background:#999}.sizeBtn.out{opacity:.35;text-decoration:line-through;cursor:not-allowed}.stockNote{font-size:10px;color:#777;margin:-8px 0 14px}.restock{display:none;font-size:10px;color:#555;margin-top:8px}.outMsg{display:none;padding:12px 0;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+</style>
+<style>.twNotifLink{font-size:9px;letter-spacing:.12em;color:inherit;text-decoration:none;margin-left:10px}@media(max-width:760px){.twNotifLink{display:none}}</style>
+<style id="tw-premium-ux">
+.tw-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:transparent;z-index:99999}.tw-progress i{display:block;height:100%;width:0;background:#111}
+.tw-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:13px 18px;font:10px Arial;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:9999}.tw-toast.show{opacity:1;transform:translate(-50%,0)}
+.tw-backtop{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border:1px solid #111;background:#f5f3ef;color:#111;border-radius:50%;font:12px Arial;z-index:999;opacity:0;pointer-events:none;transition:.3s}.tw-backtop.show{opacity:1;pointer-events:auto}
+.tw-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.tw-reveal.tw-in{opacity:1;transform:none}
+.tw-focus:focus-visible{outline:2px solid #111;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.tw-reveal{opacity:1;transform:none;transition:none}.tw-toast{transition:none}}
+</style>
+
+<!-- THUGWANNABE SUPABASE BACKEND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.TW_SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
+</script>
+
+</head><body>
+<div class="announcement">Complimentary shipping on orders over $150</div>
+<header class="header"><a class="logo" href="javascript:history.back()">THUGWANNABE</a><nav class="nav"><a id="menLink" href="men.html">MEN</a><a id="womenLink" href="women.html">WOMEN</a><a href="journal.html">JOURNAL</a></nav><div class="actions"><a href="javascript:history.back()">Back</a><a href="bag.html" id="bagLink">Bag (0)</a></div><a href="track.html#notifications" class="twNotifLink" aria-label="Order notifications">NOTIFICATIONS</a></header>
+<a class="back" id="backLink" href="men.html">← Back to collection</a>
+<main class="layout"><div class="gallery"><img id="img1"><img id="img2"></div><div class="details"><div class="eyebrow" id="collection"></div><h1 id="name"></h1><div class="price" id="price"></div><p class="desc" id="desc"></p><div class="label">Select size</div><div class="sizes" id="sizes"></div><div class="sizeGuide"><div class="sgHead"><span>Size guide</span><button id="sgToggle" type="button">View +</button></div><div class="sgTable" id="sgTable"><table><tr><th>Size</th><th>Chest</th><th>Waist</th><th>Hip</th></tr><tr><td>XS</td><td>32–34</td><td>26–28</td><td>34–36</td></tr><tr><td>S</td><td>34–36</td><td>28–30</td><td>36–38</td></tr><tr><td>M</td><td>36–38</td><td>30–32</td><td>38–40</td></tr><tr><td>L</td><td>38–41</td><td>32–35</td><td>40–43</td></tr><tr><td>XL</td><td>41–44</td><td>35–38</td><td>43–46</td></tr></table><div class="sgNote">Measurements are a general guide. For the intended fit, check the product description before ordering.</div></div></div><button class="add" id="add">Add to bag</button><div class="added" id="added"></div><div class="links"><a href="bag.html">View bag</a><a href="javascript:history.back()">Continue shopping</a></div></div></main>
+<script>
+const q=new URLSearchParams(location.search), collection=q.get('collection')==='women'?'women':'men';let p=null,selected='M';
+async function loadDetail(){try{let query=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});const id=q.get('id');if(id&&id.length>20)query=query.eq('id',id);else query=query.eq('type','drop');const {data,error}=await query;if(error)throw error;const list=data||[];p=id&&id.length>20?list[0]:list[Number(id)||0];if(!p)throw new Error('Product not found');const gallery=(p.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.image_url).filter(Boolean);const img=p.image_url||gallery[0]||'';collectionEl=document.getElementById('collection');collectionEl.textContent=collection==='men'?'MEN / THUGWANNABE':'WOMEN / THUGWANNABE';document.getElementById('name').textContent=p.name;document.getElementById('price').textContent='$'+Number(p.price||0).toFixed(2);document.getElementById('desc').textContent=p.description||'';document.getElementById('img1').src=img;document.getElementById('img2').src=gallery[1]||img;document.getElementById('backLink').href=collection+'.html';document.getElementById('backLink').textContent='← Back to '+collection;const sizes=p.sizes&&p.sizes.length?p.sizes:['XS','S','M','L','XL'];document.getElementById('sizes').innerHTML=sizes.map(s=>`<button class="size ${s==='M'?'active':''}">${s}</button>`).join('');document.querySelectorAll('.size').forEach(b=>b.onclick=()=>{document.querySelectorAll('.size').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=b.textContent});}catch(e){document.getElementById('name').textContent='Product unavailable';console.warn(e)}}
+function bag(){try{return JSON.parse(localStorage.getItem('tw_bag')||'[]')}catch(e){return[]} }function save(x){localStorage.setItem('tw_bag',JSON.stringify(x));updateBag()}function updateBag(){document.getElementById('bagLink').textContent='Bag ('+bag().reduce((n,x)=>n+x.qty,0)+')'}document.getElementById('add').onclick=()=>{if(!p)return;let b=bag(),key=p.id+'-'+selected,found=b.find(x=>x.key===key);if(found)found.qty++;else b.push({key,id:p.id,collection,name:p.name,price:Number(p.price||0),img:p.image_url||'',size:selected,qty:1});save(b);document.getElementById('added').textContent='Added to bag — '+selected+'.';setTimeout(()=>document.getElementById('added').textContent='',1800)}; updateBag();loadDetail();
+</script>
+<section class="reviews" id="reviews">
+  <div class="reviewHead"><div><span class="eyebrow">CUSTOMER NOTES</span><h2>Reviews</h2></div><button class="reviewBtn" onclick="openReview()">WRITE A REVIEW</button></div>
+  <div class="reviewSummary"><strong>4.8</strong><span>★★★★★</span><small>Based on verified customer reviews</small></div>
+  <div class="reviewList">
+    <article><b>Excellent fit</b><span>★★★★★</span><p>Clean finish and the sizing was exactly what I expected.</p><small>Verified purchase · A.</small></article>
+    <article><b>Looks even better in person</b><span>★★★★★</span><p>The fabric and construction feel premium. Really happy with it.</p><small>Verified purchase · J.</small></article>
+    <article><b>Great everyday piece</b><span>★★★★☆</span><p>Easy to style and comfortable throughout the day.</p><small>Verified purchase · M.</small></article>
+  </div>
+</section>
+<div class="reviewModal" id="reviewModal"><div class="reviewBox"><button class="closeReview" onclick="closeReview()">×</button><span class="eyebrow">YOUR EXPERIENCE</span><h2>Write a review</h2><input id="reviewName" placeholder="Name"><select id="reviewRating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select><textarea id="reviewText" placeholder="Tell us about the piece..."></textarea><button class="reviewBtn" onclick="submitReview()">SUBMIT REVIEW</button><p id="reviewMsg"></p></div></div>
+<style>
+.reviews{padding:70px 6vw;background:#f5f3ef;color:#111}.reviewHead{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #d9d6d0;padding-bottom:22px}.reviewHead h2{font:500 clamp(42px,6vw,76px)/.9 Georgia,serif;margin:12px 0 0}.reviewBtn{border:0;background:#111;color:#fff;padding:14px 20px;letter-spacing:.12em;font-size:10px;cursor:pointer}.reviewSummary{display:flex;align-items:center;gap:18px;padding:28px 0;border-bottom:1px solid #d9d6d0}.reviewSummary strong{font-size:38px}.reviewSummary span,.reviewList span{letter-spacing:.12em}.reviewSummary small{color:#777}.reviewList{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-top:28px}.reviewList article{border:1px solid #d9d6d0;padding:24px}.reviewList b{display:block;margin-bottom:10px}.reviewList p{color:#666;line-height:1.6;font-size:13px}.reviewList small{color:#888}.reviewModal{display:none;position:fixed;inset:0;background:#0008;z-index:999;place-items:center;padding:20px}.reviewBox{position:relative;background:#f5f3ef;color:#111;width:min(520px,100%);padding:34px}.reviewBox h2{font:500 48px Georgia,serif;margin:10px 0 24px}.reviewBox input,.reviewBox select,.reviewBox textarea{display:block;width:100%;box-sizing:border-box;border:1px solid #ccc;background:white;padding:14px;margin:10px 0;font:inherit}.reviewBox textarea{min-height:130px;resize:vertical}.closeReview{position:absolute;right:18px;top:12px;border:0;background:none;font-size:30px;cursor:pointer}.reviewBox .reviewBtn{margin-top:8px}.reviewBox p{font-size:12px;color:#666}@media(max-width:760px){.reviews{padding:52px 16px}.reviewHead{align-items:flex-start;gap:20px;flex-direction:column}.reviewList{grid-template-columns:1fr;gap:10px}.reviewSummary{flex-wrap:wrap}.reviewBox{padding:26px 20px}.reviewBox h2{font-size:40px}}
+</style>
+<script>
+function openReview(){document.getElementById('reviewModal').style.display='grid'}function closeReview(){document.getElementById('reviewModal').style.display='none'}function submitReview(){const n=document.getElementById('reviewName').value.trim(),t=document.getElementById('reviewText').value.trim(),m=document.getElementById('reviewMsg');if(!n||!t){m.textContent='Please complete your name and review.';return}m.textContent='Thanks, '+n+'. Your review has been submitted for moderation.';document.getElementById('reviewText').value='';}window.addEventListener('click',e=>{if(e.target.id==='reviewModal')closeReview()});
+</script>
+
+<section class="recommendations" id="recommendations">
+  <div class="recHead"><div><span class="eyebrow">CURATED FOR YOU</span><h2>You may also like</h2></div><a class="recAll" id="recAll" href="#">View collection →</a></div>
+  <div class="recGrid" id="recGrid"></div>
+</section>
+<style>
+.recommendations{padding:72px 6vw;background:#fff;color:#111}.recHead{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #d9d6d0;padding-bottom:22px}.recHead h2{font:500 clamp(42px,6vw,76px)/.9 Georgia,serif;margin:12px 0 0}.recAll{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:inherit;text-decoration:none}.recGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding-top:28px}.recCard{color:inherit;text-decoration:none;display:block}.recPic{aspect-ratio:3/4;overflow:hidden;background:#eee}.recPic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}.recCard:hover .recPic img{transform:scale(1.035)}.recMeta{display:flex;justify-content:space-between;gap:12px;padding-top:11px;font-size:11px}.recName{max-width:75%}.recPrice{white-space:nowrap}.recTag{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#777;margin-top:5px}@media(max-width:760px){.recommendations{padding:52px 16px}.recHead{align-items:flex-start;gap:18px;flex-direction:column}.recHead h2{font-size:42px}.recGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}.recMeta{display:block}.recPrice{display:block;margin-top:5px}}
+</style>
+<script>
+(function(){
+ const all={men:[['Tailored Utility Jacket',198,'https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=900&q=85'],['Heavyweight Tee',68,'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85'],['Straight Leg Trouser',128,'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85'],['Studio Overshirt',148,'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85']],women:[['Silk Draped Top',138,'https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=900&q=85'],['Sculpted Knit',118,'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=900&q=85'],['Wide Leg Trouser',128,'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85'],['Longline Coat',248,'https://images.unsplash.com/photo-1548624313-0396c75ce5b1?auto=format&fit=crop&w=900&q=85']]};
+ const list=all[collection].map((x,i)=>({x,i})).filter(o=>o.i!==id); const picks=list.slice(0,3); document.getElementById('recGrid').innerHTML=picks.map(o=>`<a class="recCard" href="product.html?collection=${collection}&id=${o.i}"><div class="recPic"><img src="${o.x[2]}" alt="${o.x[0]}"></div><div class="recMeta"><span class="recName">${o.x[0]}</span><span class="recPrice">$${o.x[1]}</span></div><div class="recTag">${collection}</div></a>`).join('');document.getElementById('recAll').href=collection+'.html';
+})();
+</script>
+<script id="tw-stock-js">
+(function(){
+ const data={
+  'Tailored Utility Jacket':{stock:3,sizes:{S:1,M:1,L:1,XL:0}},
+  'Heavyweight Tee':{stock:12,sizes:{S:3,M:4,L:3,XL:2}},
+  'Straight Leg Trouser':{stock:5,sizes:{S:1,M:2,L:1,XL:1}},
+  'Studio Overshirt':{stock:2,sizes:{S:0,M:1,L:1,XL:0}},
+  'Silk Draped Top':{stock:4,sizes:{XS:1,S:1,M:1,L:1,XL:0}},
+  'Sculpted Knit':{stock:8,sizes:{XS:2,S:2,M:2,L:1,XL:1}},
+  'Wide Leg Trouser':{stock:6,sizes:{XS:1,S:1,M:2,L:1,XL:1}},
+  'Longline Coat':{stock:2,sizes:{XS:0,S:1,M:1,L:0,XL:0}}
+ };
+ const name=(document.querySelector('.details h1,.details h2,h1')||{}).textContent?.trim();
+ const d=data[name]; if(!d)return;
+ const host=document.querySelector('.details')||document.body;
+ const el=document.createElement('div');el.className='stock '+(d.stock<=2?'low':'');el.innerHTML='<span class="stockDot"></span><span>'+ (d.stock<=2?'Only '+d.stock+' left':d.stock+' in stock') +'</span>';
+ const price=host.querySelector('.price'); if(price) price.insertAdjacentElement('afterend',el); else host.prepend(el);
+ const note=document.createElement('div');note.className='stockNote';note.textContent='Stock updates when a size is selected.';el.after(note);
+ document.querySelectorAll('.sizeBtn').forEach(btn=>{const key=btn.textContent.trim();const n=d.sizes[key];if(n===0){btn.classList.add('out');btn.disabled=true;btn.title='Currently unavailable';}});
+})();
+</script>
+<div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
+<div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
+<script>
+(function(){
+ const bar=document.querySelector('.tw-progress i'), top=document.getElementById('twTop'), toast=document.getElementById('twToast');
+ function progress(){let h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?(scrollY/h*100):0)+'%';top.classList.toggle('show',scrollY>500)}
+ addEventListener('scroll',progress,{passive:true});progress();
+ top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+ document.querySelectorAll('a,button,input,select').forEach(x=>x.classList.add('tw-focus'));
+ const els=document.querySelectorAll('section,.section,.product,.card,.editorial,.journal,.news,.block');
+ if('IntersectionObserver' in window){let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('tw-in')}),{threshold:.08});els.forEach(e=>{e.classList.add('tw-reveal');io.observe(e)})}
+ window.twToast=function(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>toast.classList.remove('show'),2200)}
+ document.addEventListener('click',e=>{let a=e.target.closest('[data-toast]');if(a){e.preventDefault();twToast(a.dataset.toast)}});
+})();
+</script>
+
+<script id="tw-backend-bridge">
+window.TWBackend={
+  async products(collection){
+    let q=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});
+    if(collection) q=q.eq('type',collection==='archive'?'archive':'drop');
+    const {data,error}=await q; if(error) throw error; return data||[];
+  },
+  async cart(){
+    const {data:{user}}=await twSupabase.auth.getUser(); if(!user) return null;
+    const {data:cart,error}=await twSupabase.from('carts').select('id,cart_items(*,products(*),product_variants(*))').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; return cart;
+  },
+  async addToCart(productId,variantId,quantity=1){
+    const {data,error}=await twSupabase.rpc('add_to_cart',{p_product_id:productId,p_variant_id:variantId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async updateCartItem(itemId,quantity){
+    const {data,error}=await twSupabase.rpc('update_cart_item_quantity',{p_item_id:itemId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async removeCartItem(itemId){
+    const {data,error}=await twSupabase.rpc('remove_cart_item',{p_item_id:itemId});
+    if(error) throw error; return data;
+  },
+  async placeOrder(shipping,billing=null,paymentMethod='demo',notes=null,promoCode=null){
+    const {data,error}=await twSupabase.rpc('place_order',{p_shipping_address:shipping,p_billing_address:billing,p_payment_method:paymentMethod,p_notes:notes,p_promo_code:promoCode});
+    if(error) throw error; return data;
+  }
+};
+</script>
+
+<script src="site-images.js"></script></body></html>

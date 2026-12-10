@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal — THUGWANNABE</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f3ef;color:#111;font-family:Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}
+.top{padding:10px 18px;text-align:center;background:#111;color:#fff;font-size:9px;letter-spacing:.18em;text-transform:uppercase}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;border-bottom:1px solid #d9d6d0;position:sticky;top:0;background:#f5f3ef;z-index:10}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.05em}.nav{display:flex;gap:25px;font-size:10px;letter-spacing:.13em}.actions{font-size:10px;letter-spacing:.1em}
+.hero{min-height:68vh;display:grid;grid-template-columns:1.25fr .75fr;border-bottom:1px solid #d9d6d0}
+.heroImg{background:var(--twimg-site_image_01, url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=85')) center/cover;min-height:68vh}
+.heroText{padding:8vw 6vw;display:flex;flex-direction:column;justify-content:flex-end}.eyebrow{font-size:9px;letter-spacing:.18em}.hero h1{font-family:Georgia,serif;font-size:clamp(55px,8vw,115px);line-height:.8;font-weight:400;letter-spacing:-.06em;margin:20px 0}.hero p{max-width:420px;font-size:14px;line-height:1.7;color:#68645e}
+main{padding:7vw 5vw}.sectionHead{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #111;padding-bottom:18px;margin-bottom:35px}.sectionHead h2{font-family:Georgia,serif;font-weight:400;font-size:52px;letter-spacing:-.05em;margin:8px 0 0}.sectionHead span{font-size:9px;letter-spacing:.15em}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:70px 24px}.story{display:block}.image{aspect-ratio:1.15/1;overflow:hidden;background:#ddd}.image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .65s}.story:hover .image img{transform:scale(1.035)}.storyInfo{padding:17px 0}.storyInfo .eyebrow{color:#777}.storyInfo h3{font-family:Georgia,serif;font-weight:400;font-size:31px;letter-spacing:-.035em;margin:9px 0}.storyInfo p{font-size:12px;line-height:1.65;color:#6c6862;max-width:560px}
+.feature{display:grid;grid-template-columns:1fr 1fr;min-height:600px;margin:7vw 0;border-top:1px solid #111;border-bottom:1px solid #111}.featureImg{background:var(--twimg-site_image_02, url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1500&q=85')) center/cover}.featureText{padding:7vw;display:flex;flex-direction:column;justify-content:center}.featureText h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(45px,6vw,82px);line-height:.88;letter-spacing:-.06em;margin:18px 0}.featureText p{max-width:430px;color:#68645e;line-height:1.7;font-size:13px}.read{margin-top:25px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid #111;padding-bottom:8px;width:max-content}
+footer{background:#111;color:#f5f3ef;padding:55px 5vw;display:flex;justify-content:space-between;gap:30px}.footTitle{font-size:11px;letter-spacing:.15em}.footText{font-family:Georgia,serif;font-size:28px;max-width:480px;line-height:1}
+@media(max-width:760px){header{height:62px;padding:0 16px}.nav{display:none}.hero{grid-template-columns:1fr}.heroImg{min-height:58vh}.heroText{min-height:45vh;padding:42px 20px}.hero h1{font-size:58px}.grid{grid-template-columns:1fr;gap:45px}.sectionHead h2{font-size:39px}.feature{grid-template-columns:1fr;margin:65px 0}.featureImg{min-height:55vh}.featureText{padding:45px 20px}.featureText h2{font-size:55px}main{padding:55px 16px}footer{flex-direction:column}}
+</style>
+
+<style id="tw-premium-ux">
+.tw-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:transparent;z-index:99999}.tw-progress i{display:block;height:100%;width:0;background:#111}
+.tw-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:13px 18px;font:10px Arial;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:9999}.tw-toast.show{opacity:1;transform:translate(-50%,0)}
+.tw-backtop{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border:1px solid #111;background:#f5f3ef;color:#111;border-radius:50%;font:12px Arial;z-index:999;opacity:0;pointer-events:none;transition:.3s}.tw-backtop.show{opacity:1;pointer-events:auto}
+.tw-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.tw-reveal.tw-in{opacity:1;transform:none}
+.tw-focus:focus-visible{outline:2px solid #111;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.tw-reveal{opacity:1;transform:none;transition:none}.tw-toast{transition:none}}
+</style>
+
+<!-- THUGWANNABE SUPABASE BACKEND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.TW_SUPABASE_URL='https://jdgcerzawfamytxeclqc.supabase.co';
+window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
+window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
+</script>
+
+</head>
+<body>
+<div class="top">THUGWANNABE — THE JOURNAL</div>
+<header><a class="logo" href="world.html">THUGWANNABE</a><nav class="nav"><a href="men.html">MEN</a><a href="women.html">WOMEN</a><a href="world.html">COLLECTIONS</a><a href="journal.html">JOURNAL</a></nav><div class="actions"><a href="search.html">SEARCH</a>　<a href="bag.html">BAG</a></div></header>
+<section class="hero"><div class="heroImg"></div><div class="heroText"><span class="eyebrow">ISSUE 01 / 2026</span><h1>Beyond<br>the garment.</h1><p>The THUGWANNABE journal explores the people, places, references and ideas behind the collections.</p></div></section>
+<main>
+<div class="sectionHead"><div><span>FEATURED STORIES</span><h2>Journal</h2></div><span>01 — 04</span></div>
+<div class="grid">
+<a class="story" href="#"><div class="image"><img data-site-image="site_image_03" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85"></div><div class="storyInfo"><span class="eyebrow">01 / ORIGIN</span><h3>Where the uniform begins.</h3><p>A visual study of everyday silhouettes, movement and the details that become part of a uniform.</p></div></a>
+<a class="story" href="#"><div class="image"><img data-site-image="site_image_04" src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1200&q=85"></div><div class="storyInfo"><span class="eyebrow">02 / FORM</span><h3>Shape, proportion, attitude.</h3><p>Why proportion matters, and how a familiar piece can feel entirely different through construction.</p></div></a>
+<a class="story" href="#"><div class="image"><img data-site-image="site_image_05" src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1200&q=85"></div><div class="storyInfo"><span class="eyebrow">03 / PROCESS</span><h3>Made with intention.</h3><p>Inside the decisions behind fabric, texture and finishing across the collection.</p></div></a>
+<a class="story" href="#"><div class="image"><img data-site-image="site_image_06" src="https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=1200&q=85"></div><div class="storyInfo"><span class="eyebrow">04 / CULTURE</span><h3>The city after dark.</h3><p>Architecture, music, streets and the visual language that shapes the THUGWANNABE world.</p></div></a>
+</div>
+<section class="feature"><div class="featureImg"></div><div class="featureText"><span class="eyebrow">DROP 01 / EDITORIAL</span><h2>A collection is more than clothes.</h2><p>Every drop is a chapter. Discover the visual story, references and atmosphere behind the first THUGWANNABE collection.</p><a class="read" href="world.html">Explore the collection →</a></div></section>
+</main>
+<footer><div class="footTitle">THUGWANNABE</div><div class="footText">Built around identity, movement and the everyday.</div></footer>
+<div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
+<div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
+<script>
+(function(){
+ const bar=document.querySelector('.tw-progress i'), top=document.getElementById('twTop'), toast=document.getElementById('twToast');
+ function progress(){let h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?(scrollY/h*100):0)+'%';top.classList.toggle('show',scrollY>500)}
+ addEventListener('scroll',progress,{passive:true});progress();
+ top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+ document.querySelectorAll('a,button,input,select').forEach(x=>x.classList.add('tw-focus'));
+ const els=document.querySelectorAll('section,.section,.product,.card,.editorial,.journal,.news,.block');
+ if('IntersectionObserver' in window){let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('tw-in')}),{threshold:.08});els.forEach(e=>{e.classList.add('tw-reveal');io.observe(e)})}
+ window.twToast=function(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>toast.classList.remove('show'),2200)}
+ document.addEventListener('click',e=>{let a=e.target.closest('[data-toast]');if(a){e.preventDefault();twToast(a.dataset.toast)}});
+})();
+</script>
+<div style="padding:28px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="experience.html">EXPERIENCE</a><a href="launch.html">NEW ARRIVALS</a><a href="archive.html">ARCHIVE</a></div>
+<script id="tw-backend-bridge">
+window.TWBackend={
+  async products(collection){
+    let q=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});
+    if(collection) q=q.eq('type',collection==='archive'?'archive':'drop');
+    const {data,error}=await q; if(error) throw error; return data||[];
+  },
+  async cart(){
+    const {data:{user}}=await twSupabase.auth.getUser(); if(!user) return null;
+    const {data:cart,error}=await twSupabase.from('carts').select('id,cart_items(*,products(*),product_variants(*))').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; return cart;
+  },
+  async addToCart(productId,variantId,quantity=1){
+    const {data,error}=await twSupabase.rpc('add_to_cart',{p_product_id:productId,p_variant_id:variantId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async updateCartItem(itemId,quantity){
+    const {data,error}=await twSupabase.rpc('update_cart_item_quantity',{p_item_id:itemId,p_quantity:quantity});
+    if(error) throw error; return data;
+  },
+  async removeCartItem(itemId){
+    const {data,error}=await twSupabase.rpc('remove_cart_item',{p_item_id:itemId});
+    if(error) throw error; return data;
+  },
+  async placeOrder(shipping,billing=null,paymentMethod='demo',notes=null,promoCode=null){
+    const {data,error}=await twSupabase.rpc('place_order',{p_shipping_address:shipping,p_billing_address:billing,p_payment_method:paymentMethod,p_notes:notes,p_promo_code:promoCode});
+    if(error) throw error; return data;
+  }
+};
+</script>
+
+<script src="site-images.js"></script></body></html>
