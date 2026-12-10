@@ -62,23 +62,54 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <script>
 const q=new URLSearchParams(location.search), collection=q.get('collection')==='women'?'women':'men';let p=null,selected='M';
 async function loadDetail(){try{let query=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});const id=q.get('id');if(id&&id.length>20)query=query.eq('id',id);else query=query.eq('type','drop');const {data,error}=await query;if(error)throw error;const list=data||[];p=id&&id.length>20?list[0]:list[Number(id)||0];if(!p)throw new Error('Product not found');const gallery=(p.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.image_url).filter(Boolean);const img=p.image_url||gallery[0]||'';collectionEl=document.getElementById('collection');collectionEl.textContent=collection==='men'?'MEN / THUGWANNABE':'WOMEN / THUGWANNABE';document.getElementById('name').textContent=p.name;document.getElementById('price').textContent='₦'+Number(p.price||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});document.getElementById('desc').textContent=p.description||'';document.getElementById('img1').src=img;document.getElementById('img2').src=gallery[1]||img;document.getElementById('backLink').href=collection+'.html';document.getElementById('backLink').textContent='← Back to '+collection;const sizes=p.sizes&&p.sizes.length?p.sizes:['XS','S','M','L','XL'];document.getElementById('sizes').innerHTML=sizes.map(s=>`<button class="size ${s==='M'?'active':''}">${s}</button>`).join('');document.querySelectorAll('.size').forEach(b=>b.onclick=()=>{document.querySelectorAll('.size').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=b.textContent});}catch(e){document.getElementById('name').textContent='Product unavailable';console.warn(e)}}
-function bag(){try{return JSON.parse(localStorage.getItem('tw_bag')||'[]')}catch(e){return[]} }function save(x){localStorage.setItem('tw_bag',JSON.stringify(x));updateBag()}function updateBag(){document.getElementById('bagLink').textContent='Bag ('+bag().reduce((n,x)=>n+x.qty,0)+')'}document.getElementById('add').onclick=()=>{if(!p)return;let b=bag(),key=p.id+'-'+selected,found=b.find(x=>x.key===key);if(found)found.qty++;else b.push({key,id:p.id,collection,name:p.name,price:Number(p.price||0),img:p.image_url||'',size:selected,qty:1});save(b);document.getElementById('added').textContent='Added to bag — '+selected+'.';setTimeout(()=>document.getElementById('added').textContent='',1800)}; updateBag();loadDetail();
+function bag(){try{return JSON.parse(localStorage.getItem('tw_bag')||'[]')}catch(e){return[]} }function save(x){localStorage.setItem('tw_bag',JSON.stringify(x));updateBag()}function updateBag(){document.getElementById('bagLink').textContent='Bag ('+bag().reduce((n,x)=>n+x.qty,0)+')'}document.getElementById('add').onclick=()=>{if(!p)return;let b=bag(),key=p.id+'-'+selected,found=b.find(x=>x.key===key);if(found)found.qty++;else b.push({key,id:p.id,collection,name:p.name,price:Number(p.price||0),img:p.image_url||'',size:selected,qty:1});save(b);document.getElementById('added').textContent='Added to bag — '+selected+'.';setTimeout(()=>document.getElementById('added').textContent='',1800)}; updateBag();loadDetail().then(loadReviews);
 </script>
 <section class="reviews" id="reviews">
   <div class="reviewHead"><div><span class="eyebrow">CUSTOMER NOTES</span><h2>Reviews</h2></div><button class="reviewBtn" onclick="openReview()">WRITE A REVIEW</button></div>
-  <div class="reviewSummary"><strong>4.8</strong><span>★★★★★</span><small>Based on verified customer reviews</small></div>
-  <div class="reviewList">
-    <article><b>Excellent fit</b><span>★★★★★</span><p>Clean finish and the sizing was exactly what I expected.</p><small>Verified purchase · A.</small></article>
-    <article><b>Looks even better in person</b><span>★★★★★</span><p>The fabric and construction feel premium. Really happy with it.</p><small>Verified purchase · J.</small></article>
-    <article><b>Great everyday piece</b><span>★★★★☆</span><p>Easy to style and comfortable throughout the day.</p><small>Verified purchase · M.</small></article>
-  </div>
+  <div class="reviewSummary"><strong id="reviewAverage">—</strong><span id="reviewStars">☆☆☆☆☆</span><small id="reviewCount">No approved reviews yet</small></div>
+  <div class="reviewList" id="reviewList"><p>Loading customer reviews…</p></div>
 </section>
-<div class="reviewModal" id="reviewModal"><div class="reviewBox"><button class="closeReview" onclick="closeReview()">×</button><span class="eyebrow">YOUR EXPERIENCE</span><h2>Write a review</h2><input id="reviewName" placeholder="Name"><select id="reviewRating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select><textarea id="reviewText" placeholder="Tell us about the piece..."></textarea><button class="reviewBtn" onclick="submitReview()">SUBMIT REVIEW</button><p id="reviewMsg"></p></div></div>
+<div class="reviewModal" id="reviewModal"><div class="reviewBox"><button class="closeReview" onclick="closeReview()">×</button><span class="eyebrow">YOUR EXPERIENCE</span><h2>Write a review</h2><p id="reviewEligibility">Sign in and purchase this item to leave a review.</p><input id="reviewTitle" maxlength="100" placeholder="Review title"><select id="reviewRating" aria-label="Rating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select><textarea id="reviewText" maxlength="1500" placeholder="Tell us about the piece..." required></textarea><button class="reviewBtn" onclick="submitReview()">SUBMIT REVIEW</button><p id="reviewMsg"></p></div></div>
 <style>
 .reviews{padding:70px 6vw;background:#f5f3ef;color:#111}.reviewHead{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #d9d6d0;padding-bottom:22px}.reviewHead h2{font:500 clamp(42px,6vw,76px)/.9 Georgia,serif;margin:12px 0 0}.reviewBtn{border:0;background:#111;color:#fff;padding:14px 20px;letter-spacing:.12em;font-size:10px;cursor:pointer}.reviewSummary{display:flex;align-items:center;gap:18px;padding:28px 0;border-bottom:1px solid #d9d6d0}.reviewSummary strong{font-size:38px}.reviewSummary span,.reviewList span{letter-spacing:.12em}.reviewSummary small{color:#777}.reviewList{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-top:28px}.reviewList article{border:1px solid #d9d6d0;padding:24px}.reviewList b{display:block;margin-bottom:10px}.reviewList p{color:#666;line-height:1.6;font-size:13px}.reviewList small{color:#888}.reviewModal{display:none;position:fixed;inset:0;background:#0008;z-index:999;place-items:center;padding:20px}.reviewBox{position:relative;background:#f5f3ef;color:#111;width:min(520px,100%);padding:34px}.reviewBox h2{font:500 48px Georgia,serif;margin:10px 0 24px}.reviewBox input,.reviewBox select,.reviewBox textarea{display:block;width:100%;box-sizing:border-box;border:1px solid #ccc;background:white;padding:14px;margin:10px 0;font:inherit}.reviewBox textarea{min-height:130px;resize:vertical}.closeReview{position:absolute;right:18px;top:12px;border:0;background:none;font-size:30px;cursor:pointer}.reviewBox .reviewBtn{margin-top:8px}.reviewBox p{font-size:12px;color:#666}@media(max-width:760px){.reviews{padding:52px 16px}.reviewHead{align-items:flex-start;gap:20px;flex-direction:column}.reviewList{grid-template-columns:1fr;gap:10px}.reviewSummary{flex-wrap:wrap}.reviewBox{padding:26px 20px}.reviewBox h2{font-size:40px}}
 </style>
 <script>
-function openReview(){document.getElementById('reviewModal').style.display='grid'}function closeReview(){document.getElementById('reviewModal').style.display='none'}function submitReview(){const n=document.getElementById('reviewName').value.trim(),t=document.getElementById('reviewText').value.trim(),m=document.getElementById('reviewMsg');if(!n||!t){m.textContent='Please complete your name and review.';return}m.textContent='Thanks, '+n+'. Your review has been submitted for moderation.';document.getElementById('reviewText').value='';}window.addEventListener('click',e=>{if(e.target.id==='reviewModal')closeReview()});
+let reviewUser=null,canReview=false;
+function escapeReview(s){return String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+async function loadReviews(){
+ const list=document.getElementById('reviewList');if(!p){list.innerHTML='<p>Reviews will appear when a product is loaded.</p>';return}
+ try{
+  const {data,error}=await twSupabase.from('product_reviews').select('id,rating,title,body,created_at').eq('product_id',p.id).eq('status','approved').order('created_at',{ascending:false});
+  if(error)throw error;
+  const rows=data||[],avg=rows.length?rows.reduce((n,x)=>n+Number(x.rating),0)/rows.length:0;
+  document.getElementById('reviewAverage').textContent=rows.length?avg.toFixed(1):'—';
+  document.getElementById('reviewStars').textContent=rows.length?'★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg)):'☆☆☆☆☆';
+  document.getElementById('reviewCount').textContent=rows.length?rows.length+' approved review'+(rows.length===1?'':'s'):'No approved reviews yet';
+  list.innerHTML=rows.length?rows.map(x=>'<article><b>'+escapeReview(x.title||'Customer review')+'</b><span>'+'★'.repeat(Number(x.rating))+'☆'.repeat(5-Number(x.rating))+'</span><p>'+escapeReview(x.body)+'</p><small>Verified purchase · '+new Date(x.created_at).toLocaleDateString()+'</small></article>').join(''):'<p>No reviews yet. Be the first verified customer to share your experience.</p>';
+ }catch(e){console.warn('Reviews:',e);list.innerHTML='<p>Reviews are temporarily unavailable.</p>'}
+}
+async function openReview(){
+ const m=document.getElementById('reviewMsg'),hint=document.getElementById('reviewEligibility');
+ m.textContent='';document.getElementById('reviewModal').style.display='grid';
+ const {data:{user},error}=await twSupabase.auth.getUser();reviewUser=user||null;canReview=false;
+ if(error||!user){hint.textContent='Please sign in before writing a review.';return}
+ const {data,error:purchaseError}=await twSupabase.from('order_items').select('id,orders!inner(id)').eq('product_id',p.id).eq('orders.user_id',user.id).in('orders.payment_status',['PAID','paid']).limit(1);
+ if(purchaseError){hint.textContent='We could not verify your purchase. Please try again.';return}
+ canReview=!!(data&&data.length);
+ hint.textContent=canReview?'Verified purchase. Your review will be checked before it appears.':'Reviews are available to customers who have paid for this item.';
+}
+function closeReview(){document.getElementById('reviewModal').style.display='none'}
+async function submitReview(){
+ const t=document.getElementById('reviewText').value.trim(),title=document.getElementById('reviewTitle').value.trim(),m=document.getElementById('reviewMsg');
+ if(!reviewUser){m.textContent='Please sign in first.';return}
+ if(!canReview){m.textContent='A completed, paid purchase of this item is required.';return}
+ if(!t){m.textContent='Please write your review.';return}
+ const {error}=await twSupabase.from('product_reviews').insert({product_id:p.id,user_id:reviewUser.id,rating:Number(document.getElementById('reviewRating').value),title:title||null,body:t,status:'pending'});
+ if(error){m.textContent=error.message.includes('duplicate')?'You have already submitted a review for this item.':'Could not submit your review. Please try again.';return}
+ m.textContent='Review submitted. It will appear after moderation.';
+ document.getElementById('reviewText').value='';document.getElementById('reviewTitle').value='';
+}
+window.addEventListener('click',e=>{if(e.target.id==='reviewModal')closeReview()});
 </script>
 
 <section class="recommendations" id="recommendations">
