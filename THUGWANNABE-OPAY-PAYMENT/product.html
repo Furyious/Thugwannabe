@@ -61,8 +61,48 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <main class="layout"><div class="gallery"><img id="img1"><img id="img2"></div><div class="details"><div class="eyebrow" id="collection"></div><h1 id="name"></h1><div class="price" id="price"></div><p class="desc" id="desc"></p><div class="label">Select size</div><div class="sizes" id="sizes"></div><div class="sizeGuide"><div class="sgHead"><span>Size guide</span><button id="sgToggle" type="button">View +</button></div><div class="sgTable" id="sgTable"><table><tr><th>Size</th><th>Chest</th><th>Waist</th><th>Hip</th></tr><tr><td>XS</td><td>32–34</td><td>26–28</td><td>34–36</td></tr><tr><td>S</td><td>34–36</td><td>28–30</td><td>36–38</td></tr><tr><td>M</td><td>36–38</td><td>30–32</td><td>38–40</td></tr><tr><td>L</td><td>38–41</td><td>32–35</td><td>40–43</td></tr><tr><td>XL</td><td>41–44</td><td>35–38</td><td>43–46</td></tr></table><div class="sgNote">Measurements are a general guide. For the intended fit, check the product description before ordering.</div></div></div><button class="add" id="add">Add to bag</button><div class="added" id="added"></div><div class="links"><a href="bag.html">View bag</a><a href="javascript:history.back()">Continue shopping</a></div></div></main>
 <script>
 const q=new URLSearchParams(location.search), collection=q.get('collection')==='women'?'women':'men';let p=null,selected='M';
-async function loadDetail(){try{let query=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active').order('created_at',{ascending:false});const id=q.get('id');if(id&&id.length>20)query=query.eq('id',id);else query=query.eq('type','drop');const {data,error}=await query;if(error)throw error;const list=data||[];p=id&&id.length>20?list[0]:list[Number(id)||0];if(!p)throw new Error('Product not found');const gallery=(p.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.image_url).filter(Boolean);const img=p.image_url||gallery[0]||'';collectionEl=document.getElementById('collection');collectionEl.textContent=collection==='men'?'MEN / THUGWANNABE':'WOMEN / THUGWANNABE';document.getElementById('name').textContent=p.name;document.getElementById('price').textContent='₦'+Number(p.price||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});document.getElementById('desc').textContent=p.description||'';document.getElementById('img1').src=img;document.getElementById('img2').src=gallery[1]||img;document.getElementById('backLink').href=collection+'.html';document.getElementById('backLink').textContent='← Back to '+collection;const sizes=p.sizes&&p.sizes.length?p.sizes:['XS','S','M','L','XL'];document.getElementById('sizes').innerHTML=sizes.map(s=>`<button class="size ${s==='M'?'active':''}">${s}</button>`).join('');document.querySelectorAll('.size').forEach(b=>b.onclick=()=>{document.querySelectorAll('.size').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=b.textContent});}catch(e){document.getElementById('name').textContent='Product unavailable';console.warn(e)}}
-function bag(){try{return JSON.parse(localStorage.getItem('tw_bag')||'[]')}catch(e){return[]} }function save(x){localStorage.setItem('tw_bag',JSON.stringify(x));updateBag()}function updateBag(){document.getElementById('bagLink').textContent='Bag ('+bag().reduce((n,x)=>n+x.qty,0)+')'}document.getElementById('add').onclick=()=>{if(!p)return;let b=bag(),key=p.id+'-'+selected,found=b.find(x=>x.key===key);if(found)found.qty++;else b.push({key,id:p.id,collection,name:p.name,price:Number(p.price||0),img:p.image_url||'',size:selected,qty:1});save(b);document.getElementById('added').textContent='Added to bag — '+selected+'.';setTimeout(()=>document.getElementById('added').textContent='',1800)}; updateBag();loadDetail().then(loadReviews);
+async function loadDetail(){
+ try{
+  let query=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active');
+  const id=q.get('id');
+  if(id&&id.length>20) query=query.eq('id',id);
+  else query=query.eq('type','drop');
+  const {data,error}=await query.order('created_at',{ascending:false});
+  if(error) throw error;
+  const list=data||[];
+  p=id&&id.length>20?list[0]:list[Number(id)||0];
+  if(!p) throw new Error('Product not found');
+  const gallery=(p.product_images||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.image_url).filter(Boolean);
+  const img=p.image_url||gallery[0]||'';
+  document.getElementById('collection').textContent=collection==='men'?'MEN / THUGWANNABE':'WOMEN / THUGWANNABE';
+  document.getElementById('name').textContent=p.name;
+  document.getElementById('price').textContent='₦'+Number(p.price||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('desc').textContent=p.description||'';
+  document.getElementById('img1').src=img;
+  document.getElementById('img2').src=gallery[1]||img;
+  document.getElementById('backLink').href=collection+'.html';
+  document.getElementById('backLink').textContent='← Back to '+collection;
+  const variants=(p.product_variants||[]).slice().sort((a,b)=>String(a.size).localeCompare(String(b.size)));
+  const available=v=>Math.max(0,Number(v.stock_quantity||0)-Number(v.reserved_quantity||0));
+  const firstAvailable=variants.find(v=>available(v)>0);
+  selected=(firstAvailable||variants[0])?.size||'';
+  const sizeHost=document.getElementById('sizes');
+  sizeHost.innerHTML=variants.length?variants.map(v=>'<button type="button" class="size '+(v.size===selected?'active':'')+(available(v)<=0?' out':'')+'" data-size="'+String(v.size).replace(/"/g,'&quot;')+'" '+(available(v)<=0?'disabled':'')+'>'+String(v.size)+'</button>').join(''):'<p>Sizes currently unavailable.</p>';
+  sizeHost.querySelectorAll('.size').forEach(btn=>btn.addEventListener('click',()=>{
+   sizeHost.querySelectorAll('.size').forEach(x=>x.classList.remove('active'));
+   btn.classList.add('active');selected=btn.dataset.size;renderLiveStock();
+  }));
+  function renderLiveStock(){
+   const v=variants.find(x=>x.size===selected),qty=v?available(v):0;
+   let el=document.getElementById('liveStock');
+   if(!el){el=document.createElement('div');el.id='liveStock';el.className='stock';document.getElementById('price').insertAdjacentElement('afterend',el);}
+   el.className='stock'+(qty<=2?' low':'')+(qty===0?' out':'');
+   el.textContent=qty===0?'Currently unavailable':qty===1?'Only 1 left':qty+' available';
+  }
+  renderLiveStock();
+ }catch(e){document.getElementById('name').textContent='Product unavailable';console.warn(e)}
+}
+function bag(){try{return JSON.parse(localStorage.getItem('tw_bag')||'[]')}catch(e){return[]} }function save(x){localStorage.setItem('tw_bag',JSON.stringify(x));updateBag()}function updateBag(){document.getElementById('bagLink').textContent='Bag ('+bag().reduce((n,x)=>n+x.qty,0)+')'}document.getElementById('add').onclick=()=>{if(!p)return;const variant=(p.product_variants||[]).find(v=>v.size===selected);const available=variant?Math.max(0,Number(variant.stock_quantity||0)-Number(variant.reserved_quantity||0)):0;if(!variant||available<1){document.getElementById('added').textContent='This size is currently unavailable.';return}let b=bag(),key=p.id+'-'+selected,found=b.find(x=>x.key===key);if(found)found.qty++;else b.push({key,id:p.id,collection,name:p.name,price:Number(p.price||0),img:p.image_url||'',size:selected,qty:1});save(b);document.getElementById('added').textContent='Added to bag — '+selected+'.';setTimeout(()=>document.getElementById('added').textContent='',1800)}; updateBag();loadDetail().then(()=>{loadReviews();loadRecommendations();});
 </script>
 <section class="reviews" id="reviews">
   <div class="reviewHead"><div><span class="eyebrow">CUSTOMER NOTES</span><h2>Reviews</h2></div><button class="reviewBtn" onclick="openReview()">WRITE A REVIEW</button></div>
@@ -120,32 +160,24 @@ window.addEventListener('click',e=>{if(e.target.id==='reviewModal')closeReview()
 .recommendations{padding:72px 6vw;background:#fff;color:#111}.recHead{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #d9d6d0;padding-bottom:22px}.recHead h2{font:500 clamp(42px,6vw,76px)/.9 Georgia,serif;margin:12px 0 0}.recAll{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:inherit;text-decoration:none}.recGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding-top:28px}.recCard{color:inherit;text-decoration:none;display:block}.recPic{aspect-ratio:3/4;overflow:hidden;background:#eee}.recPic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}.recCard:hover .recPic img{transform:scale(1.035)}.recMeta{display:flex;justify-content:space-between;gap:12px;padding-top:11px;font-size:11px}.recName{max-width:75%}.recPrice{white-space:nowrap}.recTag{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#777;margin-top:5px}@media(max-width:760px){.recommendations{padding:52px 16px}.recHead{align-items:flex-start;gap:18px;flex-direction:column}.recHead h2{font-size:42px}.recGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}.recMeta{display:block}.recPrice{display:block;margin-top:5px}}
 </style>
 <script>
-(function(){
- const all={men:[['Tailored Utility Jacket',198,'https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=900&q=85'],['Heavyweight Tee',68,'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85'],['Straight Leg Trouser',128,'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85'],['Studio Overshirt',148,'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85']],women:[['Silk Draped Top',138,'https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=900&q=85'],['Sculpted Knit',118,'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=900&q=85'],['Wide Leg Trouser',128,'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85'],['Longline Coat',248,'https://images.unsplash.com/photo-1548624313-0396c75ce5b1?auto=format&fit=crop&w=900&q=85']]};
- const list=all[collection].map((x,i)=>({x,i})).filter(o=>o.i!==id); const picks=list.slice(0,3); document.getElementById('recGrid').innerHTML=picks.map(o=>`<a class="recCard" href="product.html?collection=${collection}&id=${o.i}"><div class="recPic"><img src="${o.x[2]}" alt="${o.x[0]}"></div><div class="recMeta"><span class="recName">${o.x[0]}</span><span class="recPrice">DISCOVER</span></div><div class="recTag">${collection}</div></a>`).join('');document.getElementById('recAll').href=collection+'.html';
-})();
+function recEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadRecommendations(){
+ const grid=document.getElementById('recGrid'),link=document.getElementById('recAll');
+ link.href=collection+'.html';
+ try{
+  const {data,error}=await twSupabase.from('products').select('id,name,price,tags,image_url,product_images(image_url,sort_order)').eq('status','active').eq('type','drop').order('created_at',{ascending:false}).limit(60);
+  if(error) throw error;
+  const rows=(data||[]).filter(x=>x.id!==p?.id&&Array.isArray(x.tags)&&x.tags.includes(collection)&&!x.tags.includes(collection==='men'?'women':'men')).slice(0,3);
+  grid.innerHTML=rows.length?rows.map(x=>{
+   const gallery=(x.product_images||[]).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+   const img=x.image_url||gallery[0]?.image_url||'';
+   return '<a class="recCard" href="product.html?collection='+collection+'&id='+encodeURIComponent(x.id)+'"><div class="recPic"><img src="'+recEscape(img)+'" alt="'+recEscape(x.name)+'" loading="lazy"></div><div class="recMeta"><span class="recName">'+recEscape(x.name)+'</span><span class="recPrice">₦'+Number(x.price||0).toLocaleString('en-NG')+'</span></div><div class="recTag">'+collection+'</div></a>';
+  }).join(''):'<p>No related products available right now.</p>';
+ }catch(e){console.warn('Recommendations:',e);grid.innerHTML='<p>Recommendations are temporarily unavailable.</p>'}
+}
 </script>
-<script id="tw-stock-js">
-(function(){
- const data={
-  'Tailored Utility Jacket':{stock:3,sizes:{S:1,M:1,L:1,XL:0}},
-  'Heavyweight Tee':{stock:12,sizes:{S:3,M:4,L:3,XL:2}},
-  'Straight Leg Trouser':{stock:5,sizes:{S:1,M:2,L:1,XL:1}},
-  'Studio Overshirt':{stock:2,sizes:{S:0,M:1,L:1,XL:0}},
-  'Silk Draped Top':{stock:4,sizes:{XS:1,S:1,M:1,L:1,XL:0}},
-  'Sculpted Knit':{stock:8,sizes:{XS:2,S:2,M:2,L:1,XL:1}},
-  'Wide Leg Trouser':{stock:6,sizes:{XS:1,S:1,M:2,L:1,XL:1}},
-  'Longline Coat':{stock:2,sizes:{XS:0,S:1,M:1,L:0,XL:0}}
- };
- const name=(document.querySelector('.details h1,.details h2,h1')||{}).textContent?.trim();
- const d=data[name]; if(!d)return;
- const host=document.querySelector('.details')||document.body;
- const el=document.createElement('div');el.className='stock '+(d.stock<=2?'low':'');el.innerHTML='<span class="stockDot"></span><span>'+ (d.stock<=2?'Only '+d.stock+' left':d.stock+' in stock') +'</span>';
- const price=host.querySelector('.price'); if(price) price.insertAdjacentElement('afterend',el); else host.prepend(el);
- const note=document.createElement('div');note.className='stockNote';note.textContent='Stock updates when a size is selected.';el.after(note);
- document.querySelectorAll('.sizeBtn').forEach(btn=>{const key=btn.textContent.trim();const n=d.sizes[key];if(n===0){btn.classList.add('out');btn.disabled=true;btn.title='Currently unavailable';}});
-})();
-</script>
+
+
 <div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
 <div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
 <script>
