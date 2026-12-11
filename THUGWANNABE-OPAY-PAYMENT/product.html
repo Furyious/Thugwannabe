@@ -61,6 +61,15 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <main class="layout"><div class="gallery"><img id="img1"><img id="img2"></div><div class="details"><div class="eyebrow" id="collection"></div><h1 id="name"></h1><div class="price" id="price"></div><p class="desc" id="desc"></p><div class="label">Select size</div><div class="sizes" id="sizes"></div><div class="sizeGuide" id="sizeGuide" hidden><div class="sgHead"><span>Size guide</span><button id="sgToggle" type="button">View +</button></div><div class="sgTable" id="sgTable"></div></div><button class="add" id="add">Add to bag</button><div class="added" id="added"></div><div class="links"><a href="bag.html">View bag</a><a href="javascript:history.back()">Continue shopping</a></div></div></main>
 <script>
 const q=new URLSearchParams(location.search), collection=q.get('collection')==='women'?'women':'men';let p=null,selected='M';
+document.getElementById('sgToggle')?.addEventListener('click',()=>{
+ const wrap=document.getElementById('sizeGuide'),table=document.getElementById('sgTable'),button=document.getElementById('sgToggle');
+ if(!wrap||!table||wrap.hidden||!table.innerHTML.trim())return;
+ const opening=table.style.display!=='block';
+ table.style.display=opening?'block':'none';
+ table.classList.toggle('open',opening);
+ button.textContent=opening?'View −':'View +';
+ button.setAttribute('aria-expanded',String(opening));
+});
 async function loadDetail(){
  try{
   let query=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active');
@@ -89,7 +98,8 @@ async function loadDetail(){
    const unit=guide.unit==='cm'?'cm':'in';
    guideTable.innerHTML='<table><thead><tr><th>Size</th><th>Chest ('+unit+')</th><th>Waist ('+unit+')</th><th>Hip ('+unit+')</th></tr></thead><tbody>'+guideRows.map(r=>'<tr><td>'+String(r.size).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</td><td>'+String(r.chest??'—')+'</td><td>'+String(r.waist??'—')+'</td><td>'+String(r.hip??'—')+'</td></tr>').join('')+'</tbody></table><div class="sgNote">Measurements supplied for this product.</div>';
    guideWrap.hidden=false;
-   document.getElementById('sgToggle').onclick=()=>{guideTable.classList.toggle('open');document.getElementById('sgToggle').textContent=guideTable.classList.contains('open')?'View −':'View +'};
+   guideTable.style.display='none';
+   document.getElementById('sgToggle').setAttribute('aria-expanded','false');
   }else{guideWrap.hidden=true;guideTable.innerHTML='';}
   const variants=(p.product_variants||[]).slice().sort((a,b)=>String(a.size).localeCompare(String(b.size)));
   const available=v=>Math.max(0,Number(v.stock_quantity||0)-Number(v.reserved_quantity||0));
