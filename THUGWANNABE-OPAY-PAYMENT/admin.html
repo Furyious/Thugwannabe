@@ -75,10 +75,22 @@ async function productModal(p={}){
   <div class="field full"><label>GALLERY IMAGES — SELECT MULTIPLE FROM PHONE</label><input id="pgalleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple><div class="sub" style="margin-top:7px">New gallery files are added to the existing gallery. Existing gallery URLs stay attached.</div></div>
   <div class="field full"><label>DESCRIPTION</label><textarea id="pdesc" rows="5">${esc(p.description)}</textarea></div>
   <div class="field"><label>SIZES — comma separated</label><input id="psizes" value="${esc(sizes.join(', '))}" placeholder="S, M, L, XL"></div>
+  <div class="field full"><label>SIZE GUIDE — OPTIONAL</label><div class="sub">Enter measurements for this product only. Leave all fields blank if no size guide should appear. Use one unit consistently.</div><div style="margin:10px 0"><select id="pguideUnit"><option value="in">INCHES (in)</option><option value="cm">CENTIMETRES (cm)</option></select></div><div id="sizeGuideEditor"></div></div>
   <div class="field"><label>TAGS — comma separated</label><input id="ptags" value="${esc(tags.join(', '))}" placeholder="hoodie, black, core"></div>
  </div>
  <div class="panel" style="margin-top:18px;padding:16px"><h2 style="margin-bottom:10px">SIZE INVENTORY</h2><div class="sub" style="margin-bottom:12px">Set stock and optional SKU for each size. Variants are synced when you save.</div><div id="variantEditor"></div></div>
  <div class="right" style="margin-top:18px"><button class="btn" id="saveProduct">${p.id?'SAVE PRODUCT':'CREATE PRODUCT'}</button></div>`;
+ const guideRows=new Map((p.size_guide?.rows||[]).map(r=>[String(r.size),{chest:r.chest??'',waist:r.waist??'',hip:r.hip??''}]));
+ document.getElementById('pguideUnit').value=p.size_guide?.unit==='cm'?'cm':'in';
+ function renderSizeGuide(){
+   const host=document.getElementById('sizeGuideEditor');
+   const sizesNow=document.getElementById('psizes').value.split(',').map(x=>x.trim()).filter(Boolean);
+   host.innerHTML=sizesNow.length?sizesNow.map(size=>{const r=guideRows.get(size)||{};return '<div class="row" style="grid-template-columns:.7fr 1fr 1fr 1fr;min-width:0;gap:8px;margin:8px 0"><b>'+esc(size)+'</b><input class="guideChest" data-size="'+esc(size)+'" value="'+esc(r.chest)+'" placeholder="Chest"><input class="guideWaist" data-size="'+esc(size)+'" value="'+esc(r.waist)+'" placeholder="Waist"><input class="guideHip" data-size="'+esc(size)+'" value="'+esc(r.hip)+'" placeholder="Hip"></div>'}).join(''):'<div class="empty">Add sizes above to enter measurements.</div>';
+ }
+ function collectSizeGuide(){
+   const rows=[...document.querySelectorAll('#sizeGuideEditor .guideChest')].map(el=>{const size=el.dataset.size;return {size,chest:el.value.trim(),waist:document.querySelector('.guideWaist[data-size="'+CSS.escape(size)+'"]')?.value.trim()||'',hip:document.querySelector('.guideHip[data-size="'+CSS.escape(size)+'"]')?.value.trim()||''}}).filter(r=>[r.chest,r.waist,r.hip].some(Boolean));
+   return rows.length?{unit:document.getElementById('pguideUnit').value,rows}:null;
+ }
  function renderVariants(){
    const raw=document.getElementById('psizes').value.split(',').map(x=>x.trim()).filter(Boolean);
    const map=new Map(variants.map(v=>[String(v.size),v]));
@@ -94,7 +106,7 @@ async function productModal(p={}){
    if(error)throw error;
    return sb.storage.from('product-images').getPublicUrl(data.path).data.publicUrl;
  }
- renderVariants(); document.getElementById('psizes').addEventListener('input',renderVariants);
+ renderVariants(); renderSizeGuide(); document.getElementById('psizes').addEventListener('input',()=>{renderVariants();renderSizeGuide()});
  document.getElementById('pimageFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f){document.getElementById('mainImagePreview').textContent=`Selected: ${f.name}`;const u=URL.createObjectURL(f);document.getElementById('mainImagePreview').innerHTML=`<img src="${u}" alt="Preview" style="width:90px;height:110px;object-fit:cover;display:block;margin-top:7px">`}});
  document.getElementById('saveProduct').onclick=async()=>{
    const btn=document.getElementById('saveProduct');btn.disabled=true;btn.textContent='SAVING…';
@@ -108,7 +120,8 @@ async function productModal(p={}){
      const sizeList=document.getElementById('psizes').value.split(',').map(x=>x.trim()).filter(Boolean);
      if(new Set(sizeList.map(x=>x.toLowerCase())).size!==sizeList.length)throw new Error('Each size can only be listed once.');
      const selectedCollection=document.getElementById('pcollection').value;const tagList=document.getElementById('ptags').value.split(',').map(x=>x.trim()).filter(x=>x&&x.toLowerCase()!=='men'&&x.toLowerCase()!=='women');tagList.push(selectedCollection);
-     const payload={name,price,sku:document.getElementById('psku').value.trim()||null,slug:document.getElementById('pslug').value.trim()||null,stock:Number(document.getElementById('pstock').value||0),badge:document.getElementById('pbadge').value.trim()||null,is_new_arrival:document.getElementById('pnewarrival').checked,type:document.getElementById('ptype').value,status:document.getElementById('pstatus').value,image_url:p.image_url||null,description:document.getElementById('pdesc').value.trim()||null,sizes:sizeList,tags:tagList,gallery:gallery};
+     const sizeGuide=collectSizeGuide();
+     const payload={size_guide:sizeGuide,name,price,sku:document.getElementById('psku').value.trim()||null,slug:document.getElementById('pslug').value.trim()||null,stock:Number(document.getElementById('pstock').value||0),badge:document.getElementById('pbadge').value.trim()||null,is_new_arrival:document.getElementById('pnewarrival').checked,type:document.getElementById('ptype').value,status:document.getElementById('pstatus').value,image_url:p.image_url||null,description:document.getElementById('pdesc').value.trim()||null,sizes:sizeList,tags:tagList,gallery:gallery};
      const q=p.id?sb.from('products').update(payload).eq('id',p.id).select().single():sb.from('products').insert(payload).select().single();
      const {data:product,error}=await q;if(error)throw error;const id=product.id;
      let mainUrl=product.image_url||null;
