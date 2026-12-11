@@ -83,14 +83,21 @@ async function loadDetail(){
   document.getElementById('backLink').href=collection+'.html';
   document.getElementById('backLink').textContent='← Back to '+collection;
   const guide=p.size_guide&&Array.isArray(p.size_guide.rows)?p.size_guide:null;
-  const guideRows=(guide?.rows||[]).filter(r=>r&&r.size&&[r.chest,r.waist,r.hip].some(v=>String(v??'').trim()!==''));
+  const defaultGuide={unit:'in',rows:[
+   {size:'XS',chest:'32–34',waist:'26–28',hip:'34–36'},
+   {size:'S',chest:'34–36',waist:'28–30',hip:'36–38'},
+   {size:'M',chest:'38–40',waist:'32–34',hip:'40–42'},
+   {size:'L',chest:'42–44',waist:'36–38',hip:'44–46'},
+   {size:'XL',chest:'46–48',waist:'40–42',hip:'48–50'},
+   {size:'XXL',chest:'50–52',waist:'44–46',hip:'52–54'}
+  ]};
+  const activeGuide=guide&&guide.rows.length?guide:defaultGuide;
+  const guideRows=activeGuide.rows.filter(r=>r&&r.size);
   const guideWrap=document.getElementById('sizeGuide'),guideTable=document.getElementById('sgTable');
-  if(guideRows.length){
-   const unit=guide.unit==='cm'?'cm':'in';
-   guideTable.innerHTML='<table><thead><tr><th>Size</th><th>Chest ('+unit+')</th><th>Waist ('+unit+')</th><th>Hip ('+unit+')</th></tr></thead><tbody>'+guideRows.map(r=>'<tr><td>'+String(r.size).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</td><td>'+String(r.chest??'—')+'</td><td>'+String(r.waist??'—')+'</td><td>'+String(r.hip??'—')+'</td></tr>').join('')+'</tbody></table><div class="sgNote">Measurements supplied for this product.</div>';
-   guideWrap.hidden=false;
-   
-  }else{guideWrap.open=true;guideTable.innerHTML='<div class="sgNote">A measurement chart has not been added for this item yet. Use your usual size as a guide, or contact us for sizing help.</div>';guideTable.style.display='block';}
+  const unit=activeGuide.unit==='cm'?'cm':'in';
+  guideTable.innerHTML='<table><thead><tr><th>Size</th><th>Chest ('+unit+')</th><th>Waist ('+unit+')</th><th>Hip ('+unit+')</th></tr></thead><tbody>'+guideRows.map(r=>'<tr><td>'+String(r.size).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</td><td>'+String(r.chest??'—')+'</td><td>'+String(r.waist??'—')+'</td><td>'+String(r.hip??'—')+'</td></tr>').join('')+'</tbody></table><div class="sgNote">'+(guide&&guide.rows.length?'Measurements supplied for this product.':'Standard size guide — measurements are approximate and may vary by style and fit.')+'</div>';
+  guideWrap.hidden=false;
+  guideWrap.open=true;
   const variants=(p.product_variants||[]).slice().sort((a,b)=>String(a.size).localeCompare(String(b.size)));
   const available=v=>Math.max(0,Number(v.stock_quantity||0)-Number(v.reserved_quantity||0));
   const firstAvailable=variants.find(v=>available(v)>0);
