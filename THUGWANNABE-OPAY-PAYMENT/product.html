@@ -100,7 +100,7 @@ async function loadDetail(){
    guideWrap.hidden=false;
    guideTable.style.display='none';
    document.getElementById('sgToggle').setAttribute('aria-expanded','false');
-  }else{guideWrap.hidden=true;guideTable.innerHTML='';}
+  }else{guideWrap.hidden=false;guideTable.innerHTML='<div class="sgNote">A measurement chart has not been added for this item yet. Contact us if you need help choosing your size.</div>';guideTable.style.display='block';document.getElementById('sgToggle').textContent='Hide −';document.getElementById('sgToggle').setAttribute('aria-expanded','true');}
   const variants=(p.product_variants||[]).slice().sort((a,b)=>String(a.size).localeCompare(String(b.size)));
   const available=v=>Math.max(0,Number(v.stock_quantity||0)-Number(v.reserved_quantity||0));
   const firstAvailable=variants.find(v=>available(v)>0);
