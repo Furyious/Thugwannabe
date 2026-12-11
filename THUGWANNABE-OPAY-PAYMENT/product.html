@@ -58,7 +58,7 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <div class="announcement">Complimentary shipping on orders over ₦150,000</div>
 <header class="header"><a class="logo" href="javascript:history.back()">THUGWANNABE</a><nav class="nav"><a id="menLink" href="men.html">MEN</a><a id="womenLink" href="women.html">WOMEN</a><a href="journal.html">JOURNAL</a></nav><div class="actions"><a href="javascript:history.back()">Back</a><a href="bag.html" id="bagLink">Bag (0)</a></div><a href="track.html#notifications" class="twNotifLink" aria-label="Order notifications">NOTIFICATIONS</a></header>
 <a class="back" id="backLink" href="men.html">← Back to collection</a>
-<main class="layout"><div class="gallery"><img id="img1"><img id="img2"></div><div class="details"><div class="eyebrow" id="collection"></div><h1 id="name"></h1><div class="price" id="price"></div><p class="desc" id="desc"></p><div class="label">Select size</div><div class="sizes" id="sizes"></div><div class="sizeGuide"><div class="sgHead"><span>Size guide</span><button id="sgToggle" type="button">View +</button></div><div class="sgTable" id="sgTable"><table><tr><th>Size</th><th>Chest</th><th>Waist</th><th>Hip</th></tr><tr><td>XS</td><td>32–34</td><td>26–28</td><td>34–36</td></tr><tr><td>S</td><td>34–36</td><td>28–30</td><td>36–38</td></tr><tr><td>M</td><td>36–38</td><td>30–32</td><td>38–40</td></tr><tr><td>L</td><td>38–41</td><td>32–35</td><td>40–43</td></tr><tr><td>XL</td><td>41–44</td><td>35–38</td><td>43–46</td></tr></table><div class="sgNote">Measurements are a general guide. For the intended fit, check the product description before ordering.</div></div></div><button class="add" id="add">Add to bag</button><div class="added" id="added"></div><div class="links"><a href="bag.html">View bag</a><a href="javascript:history.back()">Continue shopping</a></div></div></main>
+<main class="layout"><div class="gallery"><img id="img1"><img id="img2"></div><div class="details"><div class="eyebrow" id="collection"></div><h1 id="name"></h1><div class="price" id="price"></div><p class="desc" id="desc"></p><div class="label">Select size</div><div class="sizes" id="sizes"></div><div class="sizeGuide" id="sizeGuide" hidden><div class="sgHead"><span>Size guide</span><button id="sgToggle" type="button">View +</button></div><div class="sgTable" id="sgTable"></div></div><button class="add" id="add">Add to bag</button><div class="added" id="added"></div><div class="links"><a href="bag.html">View bag</a><a href="javascript:history.back()">Continue shopping</a></div></div></main>
 <script>
 const q=new URLSearchParams(location.search), collection=q.get('collection')==='women'?'women':'men';let p=null,selected='M';
 async function loadDetail(){
@@ -82,6 +82,15 @@ async function loadDetail(){
   document.getElementById('img2').src=gallery[1]||img;
   document.getElementById('backLink').href=collection+'.html';
   document.getElementById('backLink').textContent='← Back to '+collection;
+  const guide=p.size_guide&&Array.isArray(p.size_guide.rows)?p.size_guide:null;
+  const guideRows=(guide?.rows||[]).filter(r=>r&&r.size&&[r.chest,r.waist,r.hip].some(v=>String(v??'').trim()!==''));
+  const guideWrap=document.getElementById('sizeGuide'),guideTable=document.getElementById('sgTable');
+  if(guideRows.length){
+   const unit=guide.unit==='cm'?'cm':'in';
+   guideTable.innerHTML='<table><thead><tr><th>Size</th><th>Chest ('+unit+')</th><th>Waist ('+unit+')</th><th>Hip ('+unit+')</th></tr></thead><tbody>'+guideRows.map(r=>'<tr><td>'+String(r.size).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</td><td>'+String(r.chest??'—')+'</td><td>'+String(r.waist??'—')+'</td><td>'+String(r.hip??'—')+'</td></tr>').join('')+'</tbody></table><div class="sgNote">Measurements supplied for this product.</div>';
+   guideWrap.hidden=false;
+   document.getElementById('sgToggle').onclick=()=>{guideTable.classList.toggle('open');document.getElementById('sgToggle').textContent=guideTable.classList.contains('open')?'View −':'View +'};
+  }else{guideWrap.hidden=true;guideTable.innerHTML='';}
   const variants=(p.product_variants||[]).slice().sort((a,b)=>String(a.size).localeCompare(String(b.size)));
   const available=v=>Math.max(0,Number(v.stock_quantity||0)-Number(v.reserved_quantity||0));
   const firstAvailable=variants.find(v=>available(v)>0);
