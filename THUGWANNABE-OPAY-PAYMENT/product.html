@@ -32,7 +32,7 @@ footer{padding:38px 16px!important}
 @media(max-width:420px){.grid,.products,.productGrid{gap:16px 8px!important}.footerGrid{grid-template-columns:1fr!important}.actions{gap:7px!important}}
 </style>
 <style id="tw-size-guide">
-.sizeGuide{margin-top:30px;border-top:1px solid #ddd}.sgHead{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:10px;text-transform:uppercase;letter-spacing:.14em}.sgTable{display:none;border-top:1px solid #ddd;padding:14px 0 6px}.sgTable.open{display:block}.sgTable table{width:100%;border-collapse:collapse;font-size:11px}.sgTable th,.sgTable td{padding:10px 5px;border-bottom:1px solid #eee;text-align:left}.sgNote{font-size:11px;color:#666;line-height:1.6;margin-top:12px}.variantRow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.variant{border:1px solid #ccc;padding:10px 14px;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.variant.active{background:#111;color:#fff;border-color:#111}@media(max-width:800px){.sizeGuide{margin-top:24px}}
+.sizeGuide{margin-top:30px;border-top:1px solid #ddd}.sgHead{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:10px;text-transform:uppercase;letter-spacing:.14em;cursor:pointer;list-style:none}.sgHead::-webkit-details-marker{display:none}.sizeGuide[open] .sgHead:after{content:'−'}.sizeGuide:not([open]) .sgHead:after{content:'+'}.sgTable{display:none;border-top:1px solid #ddd;padding:14px 0 6px}.sgTable.open{display:block}.sgTable table{width:100%;border-collapse:collapse;font-size:11px}.sgTable th,.sgTable td{padding:10px 5px;border-bottom:1px solid #eee;text-align:left}.sgNote{font-size:11px;color:#666;line-height:1.6;margin-top:12px}.variantRow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.variant{border:1px solid #ccc;padding:10px 14px;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.variant.active{background:#111;color:#fff;border-color:#111}@media(max-width:800px){.sizeGuide{margin-top:24px}}
 </style><style id="tw-stock">
 .stock{display:inline-flex;align-items:center;gap:8px;margin:10px 0 16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.stockDot{width:7px;height:7px;border-radius:50%;background:#111}.stock.low .stockDot{background:#b06b00}.stock.out .stockDot{background:#999}.sizeBtn.out{opacity:.35;text-decoration:line-through;cursor:not-allowed}.stockNote{font-size:10px;color:#777;margin:-8px 0 14px}.restock{display:none;font-size:10px;color:#555;margin-top:8px}.outMsg{display:none;padding:12px 0;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 </style>
@@ -58,18 +58,9 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <div class="announcement">Complimentary shipping on orders over ₦150,000</div>
 <header class="header"><a class="logo" href="javascript:history.back()">THUGWANNABE</a><nav class="nav"><a id="menLink" href="men.html">MEN</a><a id="womenLink" href="women.html">WOMEN</a><a href="journal.html">JOURNAL</a></nav><div class="actions"><a href="javascript:history.back()">Back</a><a href="bag.html" id="bagLink">Bag (0)</a></div><a href="track.html#notifications" class="twNotifLink" aria-label="Order notifications">NOTIFICATIONS</a></header>
 <a class="back" id="backLink" href="men.html">← Back to collection</a>
-<main class="layout"><div class="gallery"><img id="img1"><img id="img2"></div><div class="details"><div class="eyebrow" id="collection"></div><h1 id="name"></h1><div class="price" id="price"></div><p class="desc" id="desc"></p><div class="label">Select size</div><div class="sizes" id="sizes"></div><div class="sizeGuide" id="sizeGuide"><div class="sgHead"><span>Size guide</span><button id="sgToggle" type="button">View +</button></div><div class="sgTable" id="sgTable"></div></div><button class="add" id="add">Add to bag</button><div class="added" id="added"></div><div class="links"><a href="bag.html">View bag</a><a href="javascript:history.back()">Continue shopping</a></div></div></main>
+<main class="layout"><div class="gallery"><img id="img1"><img id="img2"></div><div class="details"><div class="eyebrow" id="collection"></div><h1 id="name"></h1><div class="price" id="price"></div><p class="desc" id="desc"></p><div class="label">Select size</div><div class="sizes" id="sizes"></div><details class="sizeGuide" id="sizeGuide" open><summary class="sgHead">SIZE GUIDE</summary><div class="sgTable" id="sgTable"><div class="sgNote">Use your usual size as a starting point. Where product measurements are provided, compare your chest, waist and hips with the chart.</div></div></details><button class="add" id="add">Add to bag</button><div class="added" id="added"></div><div class="links"><a href="bag.html">View bag</a><a href="javascript:history.back()">Continue shopping</a></div></div></main>
 <script>
 const q=new URLSearchParams(location.search), collection=q.get('collection')==='women'?'women':'men';let p=null,selected='M';
-document.getElementById('sgToggle')?.addEventListener('click',()=>{
- const wrap=document.getElementById('sizeGuide'),table=document.getElementById('sgTable'),button=document.getElementById('sgToggle');
- if(!wrap||!table||wrap.hidden||!table.innerHTML.trim())return;
- const opening=table.style.display!=='block';
- table.style.display=opening?'block':'none';
- table.classList.toggle('open',opening);
- button.textContent=opening?'View −':'View +';
- button.setAttribute('aria-expanded',String(opening));
-});
 async function loadDetail(){
  try{
   let query=twSupabase.from('products').select('*,product_images(*),product_variants(*)').eq('status','active');
@@ -100,7 +91,7 @@ async function loadDetail(){
    guideWrap.hidden=false;
    guideTable.style.display='none';
    document.getElementById('sgToggle').setAttribute('aria-expanded','false');
-  }else{guideWrap.hidden=false;guideTable.innerHTML='<div class="sgNote">A measurement chart has not been added for this item yet. Contact us if you need help choosing your size.</div>';guideTable.style.display='block';document.getElementById('sgToggle').textContent='Hide −';document.getElementById('sgToggle').setAttribute('aria-expanded','true');}
+  }else{guideWrap.open=true;guideTable.innerHTML='<div class="sgNote">A measurement chart has not been added for this item yet. Use your usual size as a guide, or contact us for sizing help.</div>';guideTable.style.display='block';}
   const variants=(p.product_variants||[]).slice().sort((a,b)=>String(a.size).localeCompare(String(b.size)));
   const available=v=>Math.max(0,Number(v.stock_quantity||0)-Number(v.reserved_quantity||0));
   const firstAvailable=variants.find(v=>available(v)>0);
