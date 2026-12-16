@@ -5,7 +5,9 @@
     gender: "../crop to the first 5 seconds thrn put to repeat which should play at the gender selection.mp3",
     hover: "../play when mouse is on the gender if men or woman. the part tht they enlarge, this sound should play.mp3"
   };
-  const page = location.pathname.split("/").pop().toLowerCase();
+  const pathPart = location.pathname.split("/").pop().toLowerCase();
+  // GitHub Pages may serve the entrance as either /folder/ or /folder/index.html.
+  const page = pathPart || "index.html";
   if (page !== "index.html" && page !== "gender.html") return;
 
   const STORE_KEY = "tw-sound-enabled";
