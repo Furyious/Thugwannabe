@@ -47,7 +47,7 @@
       stagePlayer.addEventListener("timeupdate", () => {
         if (stagePlayer && stagePlayer.currentTime >= 5) {
           stagePlayer.currentTime = 0;
-          if (enabled && stagePlayer.paused) safePlay(stagePlayer);
+          if (enabled && stagePlayer.paused && !hoverPlayer) safePlay(stagePlayer);
         }
       });
     }
