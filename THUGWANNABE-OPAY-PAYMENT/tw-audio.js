@@ -1,145 +1,53 @@
-(() => {
-  const files = {
-    intro: "../play at the first website screen where the thugwanabls logo is displayed.mp3",
-    enter: "../play when the enter button is clicked, syopping the previous audio.mp3",
-    gender: "../crop to the first 5 seconds thrn put to repeat which should play at the gender selection.mp3",
-    hover: "../play when mouse is on the gender if men or woman. the part tht they enlarge, this sound should play.mp3"
-  };
-  const segments = location.pathname.split("/").filter(Boolean).map(x => x.toLowerCase());
-  const last = segments[segments.length - 1] || "";
-  // GitHub Pages can expose the entrance as /folder, /folder/, or /folder/index.html.
-  const page = (!last || last === "thugwannabe-opay-payment") ? "index.html" : last;
-  if (page !== "index.html" && page !== "gender.html") return;
-
-  const STORE_KEY = "tw-sound-enabled";
-  let enabled = true;
-  try { enabled = localStorage.getItem(STORE_KEY) !== "off"; } catch (_) {}
-  let stagePlayer = null;
-  let hoverPlayer = null;
-  let stage = page === "index.html" ? "intro" : "gender";
-  let ambientWasPlaying = false;
-  let autoplayBlocked = false;
-
-  const makeAudio = (key, loop = false) => {
-    const a = new Audio(encodeURI(files[key]));
-    a.preload = "auto";
-    a.loop = loop;
-    a.volume = 0.72;
-    return a;
-  };
-  const safePlay = a => {
-    if (!enabled || !a) return Promise.resolve(false);
-    return a.play().then(() => {
-      if (a === stagePlayer) { autoplayBlocked = false; paintButton(); }
-      return true;
-    }).catch(() => {
-      if (a === stagePlayer) { autoplayBlocked = true; paintButton(); }
-      return false;
+/* THUGWANNABE entrance soundscape — original synthesized ambient score */
+(function(){
+  const KEY='tw-sound-enabled';
+  let ctx=null, master=null, nodes=[], started=false;
+  const button=document.createElement('button');
+  button.type='button'; button.className='tw-sound-toggle';
+  button.setAttribute('aria-label','Turn sound on'); button.setAttribute('aria-pressed','false');
+  button.innerHTML='<span class="tw-sound-dot"></span><span class="tw-sound-label">SOUND OFF</span>';
+  const style=document.createElement('style');
+  style.textContent='.tw-sound-toggle{position:fixed;right:22px;bottom:22px;z-index:100000;display:flex;align-items:center;gap:10px;padding:12px 15px;background:rgba(12,12,12,.88);color:#fff;border:1px solid rgba(255,255,255,.35);font:9px Arial,sans-serif;letter-spacing:.2em;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-height:42px}.tw-sound-dot{width:6px;height:6px;border-radius:50%;background:#777;box-shadow:0 0 0 3px rgba(255,255,255,.08)}.tw-sound-toggle[aria-pressed=true] .tw-sound-dot{background:#fff;box-shadow:0 0 8px rgba(255,255,255,.7)}.tw-sound-toggle:hover{background:#222}.tw-sound-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media(max-width:600px){.tw-sound-toggle{right:12px;bottom:12px;padding:11px 13px;font-size:8px}}';
+  document.head.appendChild(style);
+  function build(){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return false;
+    ctx=new AC(); master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+    const filter=ctx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=850; filter.Q.value=.45; filter.connect(master);
+    const notes=[55,65.41,82.41,98,110,82.41,73.42,65.41];
+    notes.forEach((freq,i)=>{
+      const osc=ctx.createOscillator(), gain=ctx.createGain(), pan=ctx.createStereoPanner();
+      osc.type=i%3===0?'triangle':'sine'; osc.frequency.value=freq; osc.detune.value=(i%2? -4:4);
+      gain.gain.value=i<4?.12:.045; pan.pan.value=(i%4-1.5)*.35;
+      osc.connect(gain);gain.connect(pan);pan.connect(filter);osc.start();nodes.push(osc,gain,pan);
     });
-  };
-  const stopOne = a => {
-    if (!a) return;
-    a.pause();
-    try { a.currentTime = 0; } catch (_) {}
-  };
-  const stopAll = () => {
-    stopOne(stagePlayer);
-    stopOne(hoverPlayer);
-    stagePlayer = hoverPlayer = null;
-    ambientWasPlaying = false;
-  };
-  const playStage = key => {
-    stopAll();
-    stage = key;
-    if (!enabled) return null;
-    stagePlayer = makeAudio(key, key === "gender" ? false : false);
-    if (key === "gender") {
-      stagePlayer.addEventListener("timeupdate", () => {
-        if (stagePlayer && stagePlayer.currentTime >= 5) {
-          stagePlayer.currentTime = 0;
-          if (enabled && stagePlayer.paused && !hoverPlayer) safePlay(stagePlayer);
-        }
-      });
-    }
-    safePlay(stagePlayer);
-    return stagePlayer;
-  };
-  const soundButton = document.createElement("button");
-  soundButton.type = "button";
-  soundButton.id = "twSoundToggle";
-  soundButton.setAttribute("aria-label", enabled ? "Turn sound off" : "Turn sound on");
-  Object.assign(soundButton.style, {
-    position:"fixed", top:"22px", right:"22px", zIndex:"100000",
-    padding:"11px 14px", border:"1px solid rgba(255,255,255,.45)",
-    background:"rgba(0,0,0,.45)", color:"#fff", font:"10px Helvetica,Arial,sans-serif",
-    letterSpacing:".18em", cursor:"pointer", backdropFilter:"blur(8px)"
-  });
-  const paintButton = () => {
-    soundButton.textContent = !enabled ? "SOUND OFF" : (autoplayBlocked && stagePlayer && stagePlayer.paused ? "TAP FOR SOUND" : "SOUND ON");
-    soundButton.setAttribute("aria-label", !enabled ? "Turn sound on" : (autoplayBlocked ? "Tap to start sound" : "Turn sound off"));
-  };
-  paintButton();
-  document.body.appendChild(soundButton);
-  soundButton.addEventListener("click", () => {
-    if (enabled && stagePlayer && stagePlayer.paused) {
-      safePlay(stagePlayer);
-      return;
-    }
-    enabled = !enabled;
-    try { localStorage.setItem(STORE_KEY, enabled ? "on" : "off"); } catch (_) {}
-    paintButton();
-    if (!enabled) stopAll();
-    else playStage(stage);
-  });
-
-  if (page === "index.html") {
-    playStage("intro");
-    // If mobile autoplay is blocked, unlock the intro on the first non-ENTER tap.
-    document.addEventListener("pointerdown", event => {
-      if (!enabled || event.target.closest("#enter") || event.target.closest("#twSoundToggle")) return;
-      if (stagePlayer && stagePlayer.paused) safePlay(stagePlayer);
-    }, { passive:true });
-    window.TWAudio = {
-      enter() {
-        stopAll();
-        stage = "enter";
-        if (!enabled) return null;
-        stagePlayer = makeAudio("enter", false);
-        safePlay(stagePlayer);
-        return stagePlayer;
-      },
-      stop: stopAll
-    };
+    const shimmer=ctx.createOscillator(), shimmerGain=ctx.createGain();
+    shimmer.type='sine';shimmer.frequency.value=220;shimmerGain.gain.value=.018;shimmer.connect(shimmerGain);shimmerGain.connect(filter);shimmer.start();nodes.push(shimmer,shimmerGain,filter);
+    const lfo=ctx.createOscillator(), lfoGain=ctx.createGain();lfo.frequency.value=.035;lfoGain.gain.value=150;lfo.connect(lfoGain);lfoGain.connect(filter.frequency);lfo.start();nodes.push(lfo,lfoGain);
+    return true;
   }
-
-  if (page === "gender.html") {
-    const ambient = playStage("gender");
-    let panels = document.querySelectorAll(".genderPanel");
-    panels.forEach(panel => {
-      panel.addEventListener("pointerenter", () => {
-        if (!enabled) return;
-        if (stagePlayer && !stagePlayer.paused) {
-          ambientWasPlaying = true;
-          stagePlayer.pause();
-        }
-        stopOne(hoverPlayer);
-        hoverPlayer = makeAudio("hover", false);
-        safePlay(hoverPlayer);
-      });
-      panel.addEventListener("pointerleave", () => {
-        stopOne(hoverPlayer);
-        hoverPlayer = null;
-        if (enabled && ambientWasPlaying && stagePlayer) safePlay(stagePlayer);
-        ambientWasPlaying = false;
-      });
-    });
-    window.TWAudio = {
-      select() { stopAll(); },
-      stop: stopAll
-    };
-    // Retry blocked autoplay on the first genuine interaction with the page.
-    document.addEventListener("pointerdown", () => {
-      if (enabled && stagePlayer && stagePlayer.paused && !hoverPlayer) safePlay(stagePlayer);
-    }, { once:true, passive:true });
+  async function start(){
+    try{
+      if(!ctx&&!build())return false;
+      await ctx.resume();
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(.22,ctx.currentTime,.9);
+      started=true; sessionStorage.setItem(KEY,'1');paint();return true;
+    }catch(e){paint();return false}
   }
+  function stop(){
+    if(ctx&&master){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(0,ctx.currentTime,.18)}
+    started=false;try{sessionStorage.setItem(KEY,'0')}catch(e){}paint();
+  }
+  function paint(){
+    button.setAttribute('aria-pressed',String(started));
+    button.setAttribute('aria-label',started?'Turn sound off':'Turn sound on');
+    button.querySelector('.tw-sound-label').textContent=started?'SOUND ON':'SOUND OFF';
+  }
+  button.addEventListener('click',()=>started?stop():start());
+  document.addEventListener('DOMContentLoaded',()=>{});
+  (document.body||document.documentElement).appendChild(button);
+  window.TWAudio={start,stop,toggle:()=>started?stop():start(),isPlaying:()=>started};
+  try{if(sessionStorage.getItem(KEY)==='1')start()}catch(e){}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&started&&ctx&&ctx.state==='suspended')ctx.resume()});
 })();
