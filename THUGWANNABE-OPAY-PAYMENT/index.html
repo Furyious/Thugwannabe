@@ -69,7 +69,7 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <script>
 const enter=document.getElementById("enter");
 const screen=document.getElementById("void");
-enter.addEventListener("click",()=>{
+enter.addEventListener("click",()=>{ if(window.TWAudio) window.TWAudio.start();
   screen.classList.add("leave");
   setTimeout(()=>{ window.location.href="gender.html"; },1100);
 });
@@ -121,5 +121,4 @@ window.TWBackend={
 };
 </script>
 
-<script src="site-images.js"></script></body>
-</html>
+<script src="site-images.js"></script><script src="tw-audio.js"></script></body></html>
