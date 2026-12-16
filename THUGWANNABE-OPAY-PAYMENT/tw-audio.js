@@ -49,7 +49,11 @@
   }
 
   if (page === "gender.html") {
-    const ambient = play("gender", true);
+    const ambient = play("gender", false);
+    // Repeat only the first five seconds, as requested in the uploaded filename.
+    ambient.addEventListener("timeupdate", () => {
+      if (ambient.currentTime >= 5) ambient.currentTime = 0;
+    });
     let hoverPlayer = null;
     document.querySelectorAll(".genderPanel").forEach(panel => {
       panel.addEventListener("pointerenter", () => {
