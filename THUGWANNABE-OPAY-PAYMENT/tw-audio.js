@@ -80,6 +80,11 @@
 
   if (page === "index.html") {
     playStage("intro");
+    // If mobile autoplay is blocked, unlock the intro on the first non-ENTER tap.
+    document.addEventListener("pointerdown", event => {
+      if (!enabled || event.target.closest("#enter") || event.target.closest("#twSoundToggle")) return;
+      if (stagePlayer && stagePlayer.paused) safePlay(stagePlayer);
+    }, { passive:true });
     window.TWAudio = {
       enter() {
         stopAll();
