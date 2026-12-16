@@ -15,6 +15,7 @@
   let hoverPlayer = null;
   let stage = page === "index.html" ? "intro" : "gender";
   let ambientWasPlaying = false;
+  let autoplayBlocked = false;
 
   const makeAudio = (key, loop = false) => {
     const a = new Audio(encodeURI(files[key]));
@@ -25,7 +26,13 @@
   };
   const safePlay = a => {
     if (!enabled || !a) return Promise.resolve(false);
-    return a.play().then(() => true).catch(() => false);
+    return a.play().then(() => {
+      if (a === stagePlayer) { autoplayBlocked = false; paintButton(); }
+      return true;
+    }).catch(() => {
+      if (a === stagePlayer) { autoplayBlocked = true; paintButton(); }
+      return false;
+    });
   };
   const stopOne = a => {
     if (!a) return;
@@ -65,12 +72,16 @@
     letterSpacing:".18em", cursor:"pointer", backdropFilter:"blur(8px)"
   });
   const paintButton = () => {
-    soundButton.textContent = enabled ? "SOUND ON" : "SOUND OFF";
-    soundButton.setAttribute("aria-label", enabled ? "Turn sound off" : "Turn sound on");
+    soundButton.textContent = !enabled ? "SOUND OFF" : (autoplayBlocked && stagePlayer && stagePlayer.paused ? "TAP FOR SOUND" : "SOUND ON");
+    soundButton.setAttribute("aria-label", !enabled ? "Turn sound on" : (autoplayBlocked ? "Tap to start sound" : "Turn sound off"));
   };
   paintButton();
   document.body.appendChild(soundButton);
   soundButton.addEventListener("click", () => {
+    if (enabled && stagePlayer && stagePlayer.paused) {
+      safePlay(stagePlayer);
+      return;
+    }
     enabled = !enabled;
     try { localStorage.setItem(STORE_KEY, enabled ? "on" : "off"); } catch (_) {}
     paintButton();
