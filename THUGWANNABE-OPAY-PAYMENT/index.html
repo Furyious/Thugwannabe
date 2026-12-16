@@ -69,9 +69,18 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <script>
 const enter=document.getElementById("enter");
 const screen=document.getElementById("void");
-enter.addEventListener("click",()=>{ if(window.TWAudio) window.TWAudio.enter();
+enter.addEventListener("click",()=>{
+  const transitionAudio = window.TWAudio ? window.TWAudio.enter() : null;
   screen.classList.add("leave");
-  setTimeout(()=>{ window.location.href="gender.html"; },1100);
+  let navigated = false;
+  const go = () => { if (navigated) return; navigated = true; window.location.href="gender.html"; };
+  if (transitionAudio) {
+    transitionAudio.addEventListener("ended", go, { once:true });
+    // Never leave the entrance stranded if a browser cannot report the track ending.
+    setTimeout(go, 6500);
+  } else {
+    setTimeout(go, 1100);
+  }
 });
 </script>
 <div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
