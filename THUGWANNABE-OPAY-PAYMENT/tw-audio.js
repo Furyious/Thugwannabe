@@ -57,6 +57,8 @@
     let hoverPlayer = null;
     document.querySelectorAll(".genderPanel").forEach(panel => {
       panel.addEventListener("pointerenter", () => {
+        // A panel interaction is a user gesture, so retry blocked ambient autoplay here.
+        if (ambient.paused) ambient.play().catch(() => {});
         if (hoverPlayer) {
           hoverPlayer.pause();
           hoverPlayer.currentTime = 0;
