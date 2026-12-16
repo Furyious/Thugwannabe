@@ -69,9 +69,9 @@
   soundButton.id = "twSoundToggle";
   soundButton.setAttribute("aria-label", enabled ? "Turn sound off" : "Turn sound on");
   Object.assign(soundButton.style, {
-    position:"fixed", top:"22px", right:"22px", zIndex:"2147483647", display:"block", visibility:"visible", opacity:"1",
-    padding:"12px 15px", border:"1px solid rgba(255,255,255,.65)", borderRadius:"2px",
-    background:"#111", color:"#fff", font:"11px Helvetica,Arial,sans-serif",
+    position:"fixed", top:"22px", right:"22px", zIndex:"100000",
+    padding:"11px 14px", border:"1px solid rgba(255,255,255,.45)",
+    background:"rgba(0,0,0,.45)", color:"#fff", font:"10px Helvetica,Arial,sans-serif",
     letterSpacing:".18em", cursor:"pointer", backdropFilter:"blur(8px)"
   });
   const paintButton = () => {
