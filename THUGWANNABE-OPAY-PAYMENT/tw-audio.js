@@ -5,9 +5,10 @@
     gender: "../crop to the first 5 seconds thrn put to repeat which should play at the gender selection.mp3",
     hover: "../play when mouse is on the gender if men or woman. the part tht they enlarge, this sound should play.mp3"
   };
-  const pathPart = location.pathname.split("/").pop().toLowerCase();
-  // GitHub Pages may serve the entrance as either /folder/ or /folder/index.html.
-  const page = pathPart || "index.html";
+  const segments = location.pathname.split("/").filter(Boolean).map(x => x.toLowerCase());
+  const last = segments[segments.length - 1] || "";
+  // GitHub Pages can expose the entrance as /folder, /folder/, or /folder/index.html.
+  const page = (!last || last === "thugwannabe-opay-payment") ? "index.html" : last;
   if (page !== "index.html" && page !== "gender.html") return;
 
   const STORE_KEY = "tw-sound-enabled";
@@ -68,9 +69,9 @@
   soundButton.id = "twSoundToggle";
   soundButton.setAttribute("aria-label", enabled ? "Turn sound off" : "Turn sound on");
   Object.assign(soundButton.style, {
-    position:"fixed", top:"22px", right:"22px", zIndex:"100000",
-    padding:"11px 14px", border:"1px solid rgba(255,255,255,.45)",
-    background:"rgba(0,0,0,.45)", color:"#fff", font:"10px Helvetica,Arial,sans-serif",
+    position:"fixed", top:"22px", right:"22px", zIndex:"2147483647", display:"block", visibility:"visible", opacity:"1",
+    padding:"12px 15px", border:"1px solid rgba(255,255,255,.65)", borderRadius:"2px",
+    background:"#111", color:"#fff", font:"11px Helvetica,Arial,sans-serif",
     letterSpacing:".18em", cursor:"pointer", backdropFilter:"blur(8px)"
   });
   const paintButton = () => {
