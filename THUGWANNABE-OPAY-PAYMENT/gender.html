@@ -17,7 +17,7 @@ window.TW_SUPABASE_KEY='sb_publishable_bcKBR2tHOk_gLOddSZEqOg_AB4ZHhiT';
 window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_SUPABASE_KEY);
 </script>
 
-</head><body><main class="genderGate" id="genderGate" aria-label="Choose a collection"><div class="gateBrand">THUGWANNABE</div><button class="genderPanel" type="button" data-gender="women" data-target="women.html" style='--bg:var(--twimg-site_image_34, url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=88"))' aria-label="Enter Women collection"><div class="genderContent"><span class="mini">COLLECTION 01</span><h2>WOMEN</h2><span>ENTER COLLECTION&nbsp;&nbsp;→</span></div></button><button class="genderPanel" type="button" data-gender="men" data-target="men.html" style='--bg:url("https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=1600&q=88&v=2")' aria-label="Enter Men collection"><div class="genderContent"><span class="mini">COLLECTION 02</span><h2>MEN</h2><span>ENTER COLLECTION&nbsp;&nbsp;→</span></div></button><div class="gateRule">Choose your collection</div></main><script>document.querySelectorAll('.genderPanel').forEach(panel=>panel.addEventListener('click',()=>{const gender=panel.dataset.gender;document.querySelectorAll('.genderPanel').forEach(p=>p.classList.remove('selected'));panel.classList.add('selected');try{sessionStorage.setItem('tw-gender',gender)}catch(e){}document.getElementById('genderGate').classList.add('leaving');setTimeout(()=>location.href=panel.dataset.target,720)}));</script>
+</head><body><main class="genderGate" id="genderGate" aria-label="Choose a collection"><div class="gateBrand">THUGWANNABE</div><button id="twSoundToggle" type="button" aria-pressed="false" style="position:fixed;z-index:10;top:6vh;right:5vw;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.55);color:#fff;padding:12px 14px;font:9px Helvetica,Arial,sans-serif;letter-spacing:.2em;cursor:pointer">SOUND OFF</button><button class="genderPanel" type="button" data-gender="women" data-target="women.html" style='--bg:var(--twimg-site_image_34, url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=88"))' aria-label="Enter Women collection"><div class="genderContent"><span class="mini">COLLECTION 01</span><h2>WOMEN</h2><span>ENTER COLLECTION&nbsp;&nbsp;→</span></div></button><button class="genderPanel" type="button" data-gender="men" data-target="men.html" style='--bg:url("https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=1600&q=88&v=2")' aria-label="Enter Men collection"><div class="genderContent"><span class="mini">COLLECTION 02</span><h2>MEN</h2><span>ENTER COLLECTION&nbsp;&nbsp;→</span></div></button><div class="gateRule">Choose your collection</div></main><script>document.querySelectorAll('.genderPanel').forEach(panel=>panel.addEventListener('click',()=>{const gender=panel.dataset.gender;document.querySelectorAll('.genderPanel').forEach(p=>p.classList.remove('selected'));panel.classList.add('selected');try{sessionStorage.setItem('tw-gender',gender)}catch(e){}document.getElementById('genderGate').classList.add('leaving');setTimeout(()=>location.href=panel.dataset.target,720)}));</script>
 <div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
 <script>
 (function(){
@@ -69,58 +69,32 @@ window.TWBackend={
 (()=>{
  const asset=name=>new URL("../"+encodeURIComponent(name),document.baseURI).href;
  const ambient=new Audio(asset("crop to the first 5 seconds thrn put to repeat which should play at the gender selection.mp3"));
- ambient.preload="auto"; ambient.volume=.48;
- let ambientAllowed=false, hoverAudio=null, hovering=false;
  const hoverName="play when mouse is on the gender if men or woman. the part tht they enlarge, this sound should play.mp3";
+ const toggle=document.getElementById("twSoundToggle");
+ ambient.preload="auto"; ambient.volume=.48;
+ let soundEnabled=false, hoverAudio=null;
  function startAmbient(){
-   ambientAllowed=true;
-   if(!hovering && ambient.paused) ambient.play().catch(()=>{});
+   soundEnabled=true;
+   toggle.textContent="SOUND ON"; toggle.setAttribute("aria-pressed","true");
+   ambient.play().catch(()=>{soundEnabled=false;toggle.textContent="TAP TO ENABLE SOUND";toggle.setAttribute("aria-pressed","false");});
  }
+ function stopAmbient(){ambient.pause();ambient.currentTime=0;}
  function playHover(){
-   hovering=true;
-   ambient.pause();
-   if(hoverAudio){hoverAudio.pause();hoverAudio.currentTime=0;}
-   hoverAudio=new Audio(asset(hoverName));
-   hoverAudio.preload="auto"; hoverAudio.volume=.58;
-   hoverAudio.play().catch(()=>{});
-   hoverAudio.addEventListener("ended",()=>{
-     hovering=false;
-     if(ambientAllowed) ambient.play().catch(()=>{});
-   },{once:true});
- }
- function stopAll(){
-   ambient.pause(); ambient.currentTime=0;
-   if(hoverAudio){hoverAudio.pause();hoverAudio.currentTime=0;}
- }
- ambient.addEventListener("timeupdate",()=>{
-   if(ambient.currentTime>=5){
-     ambient.pause(); ambient.currentTime=0;
-     if(ambientAllowed && !hovering) ambient.play().catch(()=>{});
+   if(!soundEnabled && !hoverAudio){
+     hoverAudio=new Audio(asset(hoverName)); hoverAudio.preload="auto"; hoverAudio.volume=.62;
+     hoverAudio.play().catch(()=>{}); return;
    }
- });
- document.addEventListener("pointerdown",()=>startAmbient(),{once:true,capture:true});
- document.addEventListener("keydown",()=>startAmbient(),{once:true});
+   if(hoverAudio){hoverAudio.pause();hoverAudio.currentTime=0;}
+   hoverAudio=new Audio(asset(hoverName)); hoverAudio.preload="auto"; hoverAudio.volume=.62;
+   hoverAudio.play().catch(()=>{});
+ }
+ ambient.addEventListener("timeupdate",()=>{if(ambient.currentTime>=4.95){ambient.currentTime=0;if(soundEnabled&&ambient.paused)ambient.play().catch(()=>{});}});
+ toggle.addEventListener("click",()=>{if(soundEnabled){soundEnabled=false;stopAmbient();toggle.textContent="SOUND OFF";toggle.setAttribute("aria-pressed","false");}else startAmbient();});
  document.querySelectorAll(".genderPanel").forEach(panel=>{
-   panel.addEventListener("pointerenter",playHover);
-   panel.addEventListener("pointerdown",playHover);
-   panel.addEventListener("focus",playHover);
-   panel.addEventListener("pointerleave",()=>{
-     if(hoverAudio && !hoverAudio.paused){
-       hoverAudio.pause(); hoverAudio.currentTime=0; hovering=false;
-       if(ambientAllowed) ambient.play().catch(()=>{});
-     }
-   });
-   panel.addEventListener("click",()=>{
-     setTimeout(stopAll,650);
-   });
-   panel.addEventListener("blur",()=>{
-     if(hoverAudio){hoverAudio.pause();hoverAudio.currentTime=0;}
-     hovering=false;
-     if(ambientAllowed) ambient.play().catch(()=>{});
-   });
+   panel.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")playHover();});
+   panel.addEventListener("pointerdown",event=>{if(event.pointerType!=="mouse")playHover();});
  });
- // Attempt autoplay where the browser permits it; otherwise first interaction unlocks it.
- startAmbient();
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)stopAmbient();else if(soundEnabled)ambient.play().catch(()=>{});});
 })();
 </script>
 
