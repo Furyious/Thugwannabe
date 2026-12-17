@@ -74,8 +74,9 @@ let twEnterAudio=null, twGenderAmbient=null, twGenderMarkupPromise=null, twGende
 function twPlayEnter(){
   if(twEnterAudio){twEnterAudio.pause();twEnterAudio.currentTime=0;}
   twEnterAudio=new Audio("https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20when%20the%20enter%20button%20is%20clicked%2C%20syopping%20the%20previous%20audio.mp3");
+  twEnterAudio.preload="auto"; twEnterAudio.load();
   twEnterAudio.volume=.72;
-  twEnterAudio.play().catch(()=>{});
+  twEnterAudio.play().catch(error=>console.error("ENTER sound playback failed:",error));
 }
 function twPrepareGenderMarkup(){
   if(!twGenderMarkupPromise){
@@ -112,7 +113,7 @@ async function twShowGender(){
       activePanel=panel;
       if(twGenderAmbient)twGenderAmbient.muted=true;
       stopHover();
-      hoverAudio=new Audio("../"+encodeURIComponent("play when mouse is on the gender if men or woman. the part tht they enlarge, this sound should play.mp3"));
+      hoverAudio=new Audio("https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20when%20mouse%20is%20on%20the%20gender%20if%20men%20or%20woman.%20the%20part%20tht%20they%20enlarge%2C%20this%20sound%20should%20play.mp3");
       hoverAudio.volume=.52;
       hoverAudio.addEventListener("ended",()=>{if(activePanel===panel){activePanel=null;resumeAmbient();}},{once:true});
       hoverAudio.play().catch(()=>{if(activePanel===panel){activePanel=null;resumeAmbient();}});
