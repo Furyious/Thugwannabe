@@ -64,4 +64,53 @@ window.TWBackend={
 };
 </script>
 
+
+<script id="tw-gender-audio">
+(()=>{
+ const audioUrl=name=>"../"+encodeURIComponent(name).replace(/%2F/g,"/");
+ const ambient=new Audio(audioUrl("crop to the first 5 seconds thrn put to repeat which should play at the gender selection.mp3"));
+ ambient.preload="auto"; ambient.volume=.48; ambient.loop=false;
+ let active=null, ambientStarted=false, ambientReady=false;
+ const stopActive=()=>{if(active){active.pause();active.currentTime=0;active=null}};
+ const startAmbient=()=>{
+   if(ambientStarted)return;
+   ambientStarted=true;
+   ambient.play().then(()=>{ambientReady=true}).catch(()=>{ambientStarted=false});
+ };
+ ambient.addEventListener("timeupdate",()=>{
+   if(ambient.currentTime>=5){ambient.currentTime=0;ambient.play().catch(()=>{});}
+ });
+ ambient.addEventListener("ended",()=>{ambient.currentTime=0;ambient.play().catch(()=>{});});
+ const hoverName="play when mouse is on the gender if men or woman. the part tht they enlarge, this sound should play.mp3";
+ const panels=document.querySelectorAll(".genderPanel");
+ panels.forEach(panel=>{
+   const playHover=()=>{
+     stopActive();
+     if(ambientReady){ambient.pause();ambient.currentTime=0;}
+     active=new Audio(audioUrl(hoverName));
+     active.preload="auto"; active.volume=.58;
+     active.play().catch(()=>{});
+   };
+   panel.addEventListener("pointerenter",playHover);
+   panel.addEventListener("focus",playHover);
+   panel.addEventListener("pointerleave",()=>{
+     if(active){stopActive();if(ambientStarted){ambient.play().catch(()=>{});}}
+   });
+   panel.addEventListener("blur",()=>{
+     if(active){stopActive();if(ambientStarted){ambient.play().catch(()=>{});}}
+   });
+   panel.addEventListener("click",()=>{
+     stopActive();
+     ambient.pause();ambient.currentTime=0;
+   },{capture:true});
+ });
+ startAmbient();
+ if(!ambientStarted){
+   const unlock=()=>startAmbient();
+   document.addEventListener("pointerdown",unlock,{once:true});
+   document.addEventListener("keydown",unlock,{once:true});
+ }
+})();
+</script>
+
 </body></html>
