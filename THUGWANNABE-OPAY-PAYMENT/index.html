@@ -69,18 +69,73 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <script>
 const enter=document.getElementById("enter");
 const screen=document.getElementById("void");
-let twEnterAudio=null;
+const twAudioBase="../"+encodeURIComponent("play at the first website screen where the thugwanabls logo is displayed.mp3");
+let twEnterAudio=null, twGenderAmbient=null, twGenderMarkupPromise=null, twGenderMounted=false;
 function twPlayEnter(){
-  if(twEnterAudio){twEnterAudio.pause();twEnterAudio.currentTime=0}
+  if(twEnterAudio){twEnterAudio.pause();twEnterAudio.currentTime=0;}
   twEnterAudio=new Audio("../"+encodeURIComponent("play when the enter button is clicked, syopping the previous audio.mp3"));
-  twEnterAudio.volume=0.72;
+  twEnterAudio.volume=.72;
   twEnterAudio.play().catch(()=>{});
+}
+function twPrepareGenderMarkup(){
+  if(!twGenderMarkupPromise){
+    twGenderMarkupPromise=fetch("gender.html",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Could not load gender screen");return r.text();});
+  }
+  return twGenderMarkupPromise;
+}
+async function twShowGender(){
+  if(twGenderMounted)return;
+  try{
+    const html=await twPrepareGenderMarkup();
+    const parsed=new DOMParser().parseFromString(html,"text/html");
+    const style=parsed.querySelector("head style");
+    const gate=parsed.getElementById("genderGate");
+    if(!style||!gate)throw new Error("Gender screen markup is incomplete");
+    const genderStyle=document.createElement("style");
+    genderStyle.id="tw-gender-screen-style"; genderStyle.textContent=style.textContent;
+    document.head.appendChild(genderStyle);
+    document.title="THUGWANNABE — Choose Collection";
+    const mountedGate=document.importNode(gate,true);
+    screen.replaceWith(mountedGate);
+    document.body.classList.add("tw-gender-active");
+    const hide=document.createElement("style"); hide.id="tw-gender-active-layout";
+    hide.textContent="body.tw-gender-active{overflow:hidden}body.tw-gender-active> :not(#genderGate){display:none!important}";
+    document.head.appendChild(hide);
+    twGenderMounted=true;
+    if(twGenderAmbient){twGenderAmbient.muted=false;twGenderAmbient.volume=.38;twGenderAmbient.loop=true;}
+    let hoverAudio=null, activePanel=null;
+    const panels=[...mountedGate.querySelectorAll(".genderPanel")];
+    const stopHover=()=>{if(hoverAudio){hoverAudio.pause();hoverAudio.currentTime=0;hoverAudio=null;}};
+    const resumeAmbient=()=>{if(twGenderAmbient && !activePanel)twGenderAmbient.muted=false;};
+    const playHover=panel=>{
+      if(activePanel===panel)return;
+      activePanel=panel;
+      if(twGenderAmbient)twGenderAmbient.muted=true;
+      stopHover();
+      hoverAudio=new Audio("../"+encodeURIComponent("play when mouse is on the gender if men or woman. the part tht they enlarge, this sound should play.mp3"));
+      hoverAudio.volume=.52;
+      hoverAudio.addEventListener("ended",()=>{if(activePanel===panel){activePanel=null;resumeAmbient();}},{once:true});
+      hoverAudio.play().catch(()=>{if(activePanel===panel){activePanel=null;resumeAmbient();}});
+    };
+    panels.forEach(panel=>{
+      panel.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")playHover(panel);});
+      panel.addEventListener("pointerdown",event=>{if(event.pointerType!=="mouse")playHover(panel);});
+      panel.addEventListener("pointerleave",()=>{if(activePanel===panel){activePanel=null;stopHover();resumeAmbient();}});
+      panel.addEventListener("click",()=>{activePanel=null;stopHover();if(twGenderAmbient){twGenderAmbient.pause();twGenderAmbient.currentTime=0;}mountedGate.classList.add("leaving");panel.classList.add("selected");setTimeout(()=>{window.location.href=panel.dataset.target;},720);});
+    });
+  }catch(error){
+    window.location.href="gender.html";
+  }
 }
 enter.addEventListener("click",()=>{
   twPlayEnter();
+  twGenderAmbient=new Audio(twAudioBase);
+  twGenderAmbient.preload="auto"; twGenderAmbient.loop=true; twGenderAmbient.volume=.38; twGenderAmbient.muted=true;
+  twGenderAmbient.play().catch(()=>{});
+  twPrepareGenderMarkup().catch(()=>{});
   screen.classList.add("leave");
   let navigated=false;
-  const go=()=>{if(navigated)return;navigated=true;if(twEnterAudio){twEnterAudio.pause();twEnterAudio.currentTime=0;}window.location.href="gender.html"};
+  const go=()=>{if(navigated)return;navigated=true;twShowGender();};
   if(twEnterAudio)twEnterAudio.addEventListener("ended",go,{once:true});
   setTimeout(go,8000);
 });</script>
