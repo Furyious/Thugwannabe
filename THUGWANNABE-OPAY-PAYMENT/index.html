@@ -14,7 +14,7 @@ body{overflow:hidden;font-family:Helvetica,Arial,sans-serif}
 .logo{width:min(46vw,260px);height:auto;display:block;margin:0 auto}
 .name{margin-top:25px;font-size:clamp(.7rem,1.8vw,.95rem);font-weight:700;letter-spacing:.48em;padding-left:.48em}
 .tag{margin-top:9px;color:#777;font-size:.52rem;letter-spacing:.45em;padding-left:.45em;text-transform:uppercase}
-.enter{position:absolute;bottom:8vh;left:50%;transform:translateX(-50%);border:0;background:transparent;color:#fff;font:inherit;font-size:.62rem;letter-spacing:.38em;padding:16px 20px;cursor:pointer;transition:letter-spacing .5s ease,opacity .3s ease}
+.sound-enable{position:absolute;bottom:15vh;left:50%;transform:translateX(-50%);border:1px solid rgba(255,255,255,.45);background:transparent;color:#aaa;font:9px Helvetica,Arial,sans-serif;letter-spacing:.22em;padding:12px 16px;cursor:pointer;transition:color .3s,border-color .3s}.sound-enable:hover{color:#fff;border-color:#fff}.enter{position:absolute;bottom:8vh;left:50%;transform:translateX(-50%);border:0;background:transparent;color:#fff;font:inherit;font-size:.62rem;letter-spacing:.38em;padding:16px 20px;cursor:pointer;transition:letter-spacing .5s ease,opacity .3s ease}
 .enter span{display:inline-block}
 .enter .arrow{opacity:0;transform:translateX(-9px);transition:opacity .35s ease,transform .45s ease}
 .enter:hover{letter-spacing:.5em}
@@ -62,6 +62,7 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
     <div class="name">THUGWANNABE</div>
     <div class="tag">WANNABE SEASON</div>
   </div>
+  <button class="sound-enable" id="soundEnable" type="button">ENABLE SOUND</button>
   <button class="enter" id="enter" type="button" aria-label="Enter Thugwannabe">
     <span>ENTER</span><span class="arrow">→</span>
   </button>
@@ -71,7 +72,12 @@ const enter=document.getElementById("enter");
 const screen=document.getElementById("void");
 let twOpeningAudio=null, twEnterAudio=null, twAudioStarted=false;
 const twAudioUrl=name=> "../"+encodeURIComponent(name).replace(/%2F/g,"/");
-function twStopOpening(){if(twOpeningAudio){twOpeningAudio.pause();twOpeningAudio.currentTime=0}}
+const soundEnable=document.getElementById("soundEnable");
+function twStopOpening(){if(twOpeningAudio){twOpeningAudio.pause();twOpeningAudio.currentTime=0}twAudioStarted=false;}
+function twStartOpening(){
+  if(!twOpeningAudio) return;
+  twOpeningAudio.play().then(()=>{twAudioStarted=true;soundEnable.textContent="SOUND ON";}).catch(()=>{soundEnable.textContent="TAP TO ENABLE SOUND";});
+}
 function twPlayEnter(){
   twStopOpening();
   if(twEnterAudio){twEnterAudio.pause();twEnterAudio.currentTime=0}
@@ -79,6 +85,10 @@ function twPlayEnter(){
   twEnterAudio.volume=0.72;
   twEnterAudio.play().catch(()=>{});
 }
+soundEnable.addEventListener("click",()=>{
+  if(twAudioStarted){twStopOpening();soundEnable.textContent="ENABLE SOUND";}
+  else twStartOpening();
+});
 enter.addEventListener("click",()=>{
   twPlayEnter();
   screen.classList.add("leave");
@@ -90,12 +100,7 @@ enter.addEventListener("click",()=>{
 twOpeningAudio=new Audio(twAudioUrl("play at the first website screen where the thugwanabls logo is displayed.mp3"));
 twOpeningAudio.preload="auto";
 twOpeningAudio.volume=0.65;
-twOpeningAudio.play().then(()=>{twAudioStarted=true}).catch(()=>{
-  const startOnce=()=>{if(twAudioStarted)return;twAudioStarted=true;twOpeningAudio.play().catch(()=>{})};
-  document.addEventListener("pointerdown",startOnce,{once:true});
-  document.addEventListener("keydown",startOnce,{once:true});
-});
-</script>
+twOpeningAudio.play().then(()=>{twAudioStarted=true;soundEnable.textContent="SOUND ON";}).catch(()=>{soundEnable.textContent="TAP TO ENABLE SOUND";});</script>
 <div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
 <div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
 <script>
