@@ -69,9 +69,31 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <script>
 const enter=document.getElementById("enter");
 const screen=document.getElementById("void");
+let twOpeningAudio=null, twEnterAudio=null, twAudioStarted=false;
+const twAudioUrl=name=> "../"+encodeURIComponent(name).replace(/%2F/g,"/");
+function twStopOpening(){if(twOpeningAudio){twOpeningAudio.pause();twOpeningAudio.currentTime=0}}
+function twPlayEnter(){
+  twStopOpening();
+  if(twEnterAudio){twEnterAudio.pause();twEnterAudio.currentTime=0}
+  twEnterAudio=new Audio(twAudioUrl("play when the enter button is clicked, syopping the previous audio.mp3"));
+  twEnterAudio.volume=0.72;
+  twEnterAudio.play().catch(()=>{});
+}
 enter.addEventListener("click",()=>{
+  twPlayEnter();
   screen.classList.add("leave");
-  setTimeout(()=>{ window.location.href="gender.html"; },1100);
+  let navigated=false;
+  const go=()=>{if(navigated)return;navigated=true;window.location.href="gender.html"};
+  if(twEnterAudio)twEnterAudio.addEventListener("ended",go,{once:true});
+  setTimeout(go,8000);
+});
+twOpeningAudio=new Audio(twAudioUrl("play at the first website screen where the thugwanabls logo is displayed.mp3"));
+twOpeningAudio.preload="auto";
+twOpeningAudio.volume=0.65;
+twOpeningAudio.play().then(()=>{twAudioStarted=true}).catch(()=>{
+  const startOnce=()=>{if(twAudioStarted)return;twAudioStarted=true;twOpeningAudio.play().catch(()=>{})};
+  document.addEventListener("pointerdown",startOnce,{once:true});
+  document.addEventListener("keydown",startOnce,{once:true});
 });
 </script>
 <div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
