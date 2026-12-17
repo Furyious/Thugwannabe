@@ -70,8 +70,8 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 const enter=document.getElementById("enter");
 const screen=document.getElementById("void");
 const twAudioBase="https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20at%20the%20first%20website%20screen%20where%20the%20thugwanabls%20logo%20is%20displayed.mp3";
-const twEnterSoundURL="https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20when%20the%20enter%20button%20is%20clicked%2C%20syopping%20the%20previous%20audio.mp3";
-const twHoverSoundURL="https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20when%20mouse%20is%20on%20the%20gender%20if%20men%20or%20woman.%20the%20part%20tht%20they%20enlarge%2C%20this%20sound%20should%20play.mp3";
+const twEnterSoundURL="./enter-sound.mp3";
+const twHoverSoundURL="./gender-selection-sound.mp3";
 let twEnterAudio=null, twGenderAmbient=null, twGenderMarkupPromise=null, twGenderMounted=false, twEnterStarted=false;
 function twPlayEnter(){
   if(twEnterStarted)return; twEnterStarted=true;
@@ -83,6 +83,7 @@ function twPlayEnter(){
 }
 // Start loading both interaction sounds before the visitor taps ENTER.
 const twEnterPreload=new Audio(twEnterSoundURL);twEnterPreload.preload="auto";twEnterPreload.load();
+const twHoverPreload=new Audio(twHoverSoundURL);twHoverPreload.preload="auto";twHoverPreload.load();
 function twPrepareGenderMarkup(){
   if(!twGenderMarkupPromise){
     twGenderMarkupPromise=fetch("gender.html",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Could not load gender screen");return r.text();});
@@ -126,6 +127,7 @@ async function twShowGender(){
     panels.forEach(panel=>{
       panel.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")playHover(panel);});
       panel.addEventListener("pointerdown",event=>{if(event.pointerType!=="mouse")playHover(panel);});
+      panel.addEventListener("touchstart",()=>playHover(panel),{passive:true});
       panel.addEventListener("pointerleave",()=>{if(activePanel===panel){activePanel=null;stopHover();resumeAmbient();}});
       panel.addEventListener("click",()=>{if(!hoverAudio)playHover(panel);if(twGenderAmbient){twGenderAmbient.pause();twGenderAmbient.currentTime=0;}mountedGate.classList.add("leaving");panel.classList.add("selected");setTimeout(()=>{window.location.href=panel.dataset.target;},900);});
     });
@@ -133,7 +135,6 @@ async function twShowGender(){
     window.location.href="gender.html";
   }
 }
-enter.addEventListener("pointerdown",()=>{twPlayEnter();},{once:true});
 enter.addEventListener("click",()=>{
   twPlayEnter();
   twGenderAmbient=new Audio(twAudioBase);
