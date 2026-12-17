@@ -71,30 +71,57 @@ window.TWBackend={
  const ambient=new Audio(asset("crop to the first 5 seconds thrn put to repeat which should play at the gender selection.mp3"));
  const hoverName="play when mouse is on the gender if men or woman. the part tht they enlarge, this sound should play.mp3";
  const toggle=document.getElementById("twSoundToggle");
- ambient.preload="auto"; ambient.volume=.48;
- let soundEnabled=false, hoverAudio=null;
+ const panels=[...document.querySelectorAll(".genderPanel")];
+ ambient.preload="auto"; ambient.volume=.38;
+ let soundEnabled=false, hoverAudio=null, activePanel=null;
  function startAmbient(){
    soundEnabled=true;
    toggle.textContent="SOUND ON"; toggle.setAttribute("aria-pressed","true");
-   ambient.play().catch(()=>{soundEnabled=false;toggle.textContent="TAP TO ENABLE SOUND";toggle.setAttribute("aria-pressed","false");});
+   if(!activePanel) ambient.play().catch(()=>{});
  }
  function stopAmbient(){ambient.pause();ambient.currentTime=0;}
- function playHover(){
-   if(!soundEnabled && !hoverAudio){
-     hoverAudio=new Audio(asset(hoverName)); hoverAudio.preload="auto"; hoverAudio.volume=.62;
-     hoverAudio.play().catch(()=>{}); return;
-   }
-   if(hoverAudio){hoverAudio.pause();hoverAudio.currentTime=0;}
-   hoverAudio=new Audio(asset(hoverName)); hoverAudio.preload="auto"; hoverAudio.volume=.62;
-   hoverAudio.play().catch(()=>{});
+ function resumeAmbient(){if(soundEnabled && !activePanel) ambient.play().catch(()=>{});}
+ function stopHover(){if(hoverAudio){hoverAudio.pause();hoverAudio.currentTime=0;hoverAudio=null;}}
+ function playHover(panel){
+   if(!soundEnabled || activePanel===panel) return;
+   activePanel=panel;
+   stopAmbient();
+   stopHover();
+   hoverAudio=new Audio(asset(hoverName));
+   hoverAudio.preload="auto"; hoverAudio.volume=.52;
+   hoverAudio.addEventListener("ended",()=>{
+     if(activePanel===panel){activePanel=null;resumeAmbient();}
+   },{once:true});
+   hoverAudio.play().catch(()=>{
+     if(activePanel===panel){activePanel=null;resumeAmbient();}
+   });
  }
- ambient.addEventListener("timeupdate",()=>{if(ambient.currentTime>=4.95){ambient.currentTime=0;if(soundEnabled&&ambient.paused)ambient.play().catch(()=>{});}});
- toggle.addEventListener("click",()=>{if(soundEnabled){soundEnabled=false;stopAmbient();toggle.textContent="SOUND OFF";toggle.setAttribute("aria-pressed","false");}else startAmbient();});
- document.querySelectorAll(".genderPanel").forEach(panel=>{
-   panel.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")playHover();});
-   panel.addEventListener("pointerdown",event=>{if(event.pointerType!=="mouse")playHover();});
+ toggle.addEventListener("click",()=>{
+   if(soundEnabled){
+     soundEnabled=false; activePanel=null; stopAmbient(); stopHover();
+     toggle.textContent="SOUND OFF"; toggle.setAttribute("aria-pressed","false");
+   }else startAmbient();
  });
- document.addEventListener("visibilitychange",()=>{if(document.hidden)stopAmbient();else if(soundEnabled)ambient.play().catch(()=>{});});
+ panels.forEach(panel=>{
+   panel.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")playHover(panel);});
+   panel.addEventListener("pointerdown",event=>{if(event.pointerType!=="mouse")playHover(panel);});
+   panel.addEventListener("pointerleave",()=>{
+     if(activePanel===panel){activePanel=null;stopHover();resumeAmbient();}
+   });
+   panel.addEventListener("click",()=>{
+     activePanel=null; stopAmbient(); stopHover();
+   });
+ });
+ ambient.addEventListener("timeupdate",()=>{
+   if(ambient.currentTime>=4.98){
+     ambient.currentTime=0;
+     if(soundEnabled && !activePanel && ambient.paused) ambient.play().catch(()=>{});
+   }
+ });
+ document.addEventListener("visibilitychange",()=>{
+   if(document.hidden){stopAmbient();stopHover();}
+   else resumeAmbient();
+ });
 })();
 </script>
 
