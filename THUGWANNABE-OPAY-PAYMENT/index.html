@@ -70,14 +70,19 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 const enter=document.getElementById("enter");
 const screen=document.getElementById("void");
 const twAudioBase="https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20at%20the%20first%20website%20screen%20where%20the%20thugwanabls%20logo%20is%20displayed.mp3";
-let twEnterAudio=null, twGenderAmbient=null, twGenderMarkupPromise=null, twGenderMounted=false;
+const twEnterSoundURL="https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20when%20the%20enter%20button%20is%20clicked%2C%20syopping%20the%20previous%20audio.mp3";
+const twHoverSoundURL="https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20when%20mouse%20is%20on%20the%20gender%20if%20men%20or%20woman.%20the%20part%20tht%20they%20enlarge%2C%20this%20sound%20should%20play.mp3";
+let twEnterAudio=null, twGenderAmbient=null, twGenderMarkupPromise=null, twGenderMounted=false, twEnterStarted=false;
 function twPlayEnter(){
-  if(twEnterAudio){twEnterAudio.pause();twEnterAudio.currentTime=0;}
-  twEnterAudio=new Audio("https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20when%20the%20enter%20button%20is%20clicked%2C%20syopping%20the%20previous%20audio.mp3");
-  twEnterAudio.preload="auto"; twEnterAudio.load();
-  twEnterAudio.volume=.72;
-  twEnterAudio.play().catch(error=>console.error("ENTER sound playback failed:",error));
+  if(twEnterStarted)return; twEnterStarted=true;
+  try{
+    if(!twEnterAudio){twEnterAudio=new Audio();twEnterAudio.preload="auto";twEnterAudio.src=twEnterSoundURL;}
+    twEnterAudio.pause();twEnterAudio.currentTime=0;twEnterAudio.volume=.9;
+    const attempt=twEnterAudio.play();if(attempt)attempt.catch(error=>{console.error("ENTER sound playback failed:",error);twEnterStarted=false;});
+  }catch(error){console.error("ENTER sound playback failed:",error);twEnterStarted=false;}
 }
+// Start loading both interaction sounds before the visitor taps ENTER.
+const twEnterPreload=new Audio(twEnterSoundURL);twEnterPreload.preload="auto";twEnterPreload.load();
 function twPrepareGenderMarkup(){
   if(!twGenderMarkupPromise){
     twGenderMarkupPromise=fetch("gender.html",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Could not load gender screen");return r.text();});
@@ -113,7 +118,7 @@ async function twShowGender(){
       activePanel=panel;
       if(twGenderAmbient)twGenderAmbient.muted=true;
       stopHover();
-      hoverAudio=new Audio("https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20when%20mouse%20is%20on%20the%20gender%20if%20men%20or%20woman.%20the%20part%20tht%20they%20enlarge%2C%20this%20sound%20should%20play.mp3");
+      hoverAudio=new Audio(twHoverSoundURL);
       hoverAudio.volume=.52;
       hoverAudio.addEventListener("ended",()=>{if(activePanel===panel){activePanel=null;resumeAmbient();}},{once:true});
       hoverAudio.play().catch(()=>{if(activePanel===panel){activePanel=null;resumeAmbient();}});
@@ -122,12 +127,13 @@ async function twShowGender(){
       panel.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")playHover(panel);});
       panel.addEventListener("pointerdown",event=>{if(event.pointerType!=="mouse")playHover(panel);});
       panel.addEventListener("pointerleave",()=>{if(activePanel===panel){activePanel=null;stopHover();resumeAmbient();}});
-      panel.addEventListener("click",()=>{activePanel=null;stopHover();if(twGenderAmbient){twGenderAmbient.pause();twGenderAmbient.currentTime=0;}mountedGate.classList.add("leaving");panel.classList.add("selected");setTimeout(()=>{window.location.href=panel.dataset.target;},720);});
+      panel.addEventListener("click",()=>{if(!hoverAudio)playHover(panel);if(twGenderAmbient){twGenderAmbient.pause();twGenderAmbient.currentTime=0;}mountedGate.classList.add("leaving");panel.classList.add("selected");setTimeout(()=>{window.location.href=panel.dataset.target;},900);});
     });
   }catch(error){
     window.location.href="gender.html";
   }
 }
+enter.addEventListener("pointerdown",()=>{twPlayEnter();},{once:true});
 enter.addEventListener("click",()=>{
   twPlayEnter();
   twGenderAmbient=new Audio(twAudioBase);
@@ -137,8 +143,7 @@ enter.addEventListener("click",()=>{
   screen.classList.add("leave");
   let navigated=false;
   const go=()=>{if(navigated)return;navigated=true;twShowGender();};
-  if(twEnterAudio)twEnterAudio.addEventListener("ended",go,{once:true});
-  setTimeout(go,8000);
+  setTimeout(go,1250);
 });</script>
 <div class="tw-utility" style="padding:35px 5vw;background:#111;color:#f5f3ef;font:9px Arial;letter-spacing:.12em;display:flex;gap:18px;flex-wrap:wrap"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="fit.html">SIZE & FIT</a><a href="care.html">CARE</a><a href="faq.html">FAQ</a><a href="support.html">CUSTOMER CARE</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a><a href="accessibility.html">ACCESSIBILITY</a><a href="contact.html">CONTACT</a><a href="newsletter.html">NEWSLETTER</a></div>
 <div class="tw-progress"><i></i></div><div class="tw-toast" id="twToast"></div><button class="tw-backtop" id="twTop" aria-label="Back to top">↑</button>
