@@ -69,11 +69,11 @@ window.twSupabase=window.supabase.createClient(window.TW_SUPABASE_URL,window.TW_
 <script>
 const enter=document.getElementById("enter");
 const screen=document.getElementById("void");
-const twAudioBase="../"+encodeURIComponent("play at the first website screen where the thugwanabls logo is displayed.mp3");
+const twAudioBase="https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20at%20the%20first%20website%20screen%20where%20the%20thugwanabls%20logo%20is%20displayed.mp3";
 let twEnterAudio=null, twGenderAmbient=null, twGenderMarkupPromise=null, twGenderMounted=false;
 function twPlayEnter(){
   if(twEnterAudio){twEnterAudio.pause();twEnterAudio.currentTime=0;}
-  twEnterAudio=new Audio("../"+encodeURIComponent("play when the enter button is clicked, syopping the previous audio.mp3"));
+  twEnterAudio=new Audio("https://raw.githubusercontent.com/Furyious/Thugwannabe/main/play%20when%20the%20enter%20button%20is%20clicked%2C%20syopping%20the%20previous%20audio.mp3");
   twEnterAudio.volume=.72;
   twEnterAudio.play().catch(()=>{});
 }
