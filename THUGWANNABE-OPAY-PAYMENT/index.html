@@ -83,7 +83,7 @@ enter.addEventListener("click",()=>{
   twPlayEnter();
   screen.classList.add("leave");
   let navigated=false;
-  const go=()=>{if(navigated)return;navigated=true;window.location.href="gender.html"};
+  const go=()=>{if(navigated)return;navigated=true;if(twEnterAudio){twEnterAudio.pause();twEnterAudio.currentTime=0;}window.location.href="gender.html"};
   if(twEnterAudio)twEnterAudio.addEventListener("ended",go,{once:true});
   setTimeout(go,8000);
 });
